@@ -27,6 +27,8 @@ locally with `python3 -m http.server 8765 --directory docs`. The video sources l
 - **Hide notification banners** (on by default).
 - Saved apps are stored by bundle ID, so you can add apps that are not running (`Add…`).
 - Every launch starts with the selected apps hidden.
+- **Dock icon** opens the Stage window. Turn off **Show icon in Dock** to keep Backstage
+  in the menu bar only (and out of the `⌘⇥` app switcher).
 
 ## Requirements
 

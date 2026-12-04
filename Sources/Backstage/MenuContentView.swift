@@ -67,6 +67,7 @@ struct MenuContentView: View {
 
         Toggle("Crop out Dock and menu bar", isOn: $state.cropDockAndMenuBar)
         Toggle("Hide notification banners", isOn: $state.hideNotifications)
+        Toggle("Show icon in Dock", isOn: $state.showInDock)
 
         if NSScreen.screens.count > 1 {
             Picker("Display", selection: $state.displayID) {

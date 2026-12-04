@@ -25,6 +25,11 @@ final class AppState {
     var displayID: CGDirectDisplayID? {
         didSet { persist(); sync() }
     }
+    /// Shows the app icon in the Dock and the app switcher. Off makes Backstage a
+    /// menu bar only app.
+    var showInDock: Bool {
+        didSet { persist(); applyDockPolicy() }
+    }
     /// Never persisted: every launch starts with the selected apps hidden.
     var isRevealed = false {
         didSet { sync() }
@@ -47,6 +52,12 @@ final class AppState {
         static let crop = "cropDockAndMenuBar"
         static let notifications = "hideNotifications"
         static let display = "displayID"
+        static let dock = "showInDock"
+    }
+
+    /// The saved Dock setting, readable before an `AppState` exists.
+    static var storedShowInDock: Bool {
+        UserDefaults.standard.object(forKey: Key.dock) as? Bool ?? true
     }
 
     init() {
@@ -57,6 +68,7 @@ final class AppState {
         hideNotifications = defaults.object(forKey: Key.notifications) as? Bool ?? true
         let storedDisplay = defaults.integer(forKey: Key.display)
         displayID = storedDisplay == 0 ? nil : CGDirectDisplayID(storedDisplay)
+        showInDock = Self.storedShowInDock
 
         sync()
         reloadCatalog()
@@ -111,6 +123,16 @@ final class AppState {
         }
     }
 
+    /// Switches between a regular app (Dock icon, app switcher) and a menu bar only app.
+    func applyDockPolicy() {
+        Self.applyDockPolicy(showInDock)
+    }
+
+    static func applyDockPolicy(_ showInDock: Bool) {
+        NSApp.setActivationPolicy(showInDock ? .regular : .accessory)
+        if showInDock { NSApp.activate() }
+    }
+
     func reloadCatalog() {
         catalog = AppEntry.catalog(including: hiddenBundleIDs.union(showOnlyBundleIDs))
     }
@@ -140,6 +162,7 @@ final class AppState {
         defaults.set(cropDockAndMenuBar, forKey: Key.crop)
         defaults.set(hideNotifications, forKey: Key.notifications)
         defaults.set(Int(displayID ?? 0), forKey: Key.display)
+        defaults.set(showInDock, forKey: Key.dock)
     }
 
     private func observeWorkspace() {
