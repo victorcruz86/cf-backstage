@@ -10,9 +10,13 @@ without the hidden apps.
 
 ## Documentation and videos
 
-Open [`docs/index.html`](docs/index.html) for the full documentation in English and
-Spanish, with diagrams and three short explainer videos (also in both languages). Serve
-it locally with `python3 -m http.server 8765 --directory docs`. The video sources live in
+**Online:** <https://victorcruz86.github.io/cf-backstage/> (English and Spanish:
+[EN](https://victorcruz86.github.io/cf-backstage/?lang=en) ·
+[ES](https://victorcruz86.github.io/cf-backstage/?lang=es)).
+
+The site is built by GitHub Pages from [`docs/index.html`](docs/index.html) on `main`,
+with diagrams and three short explainer videos (also in both languages). Serve it
+locally with `python3 -m http.server 8765 --directory docs`. The video sources live in
 [`video/`](video/README.md).
 
 ## Features
