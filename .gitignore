@@ -4,3 +4,15 @@ build/
 *.xcodeproj/
 xcuserdata/
 .DS_Store
+
+# HyperFrames working files (snapshots, check reports, render scratch)
+video/*/.hyperframes/
+video/*/.impeccable/
+video/*/renders/
+video/*/node_modules/
+# Source audio from the HeyGen catalog: not redistributed in the repo (see video/README.md)
+video/*/.media/audio/
+video/*/assets/audio/
+
+# Local tool config
+.serena/

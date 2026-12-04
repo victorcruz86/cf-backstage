@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id": "t1", "type": "string", "label": "Title 1", "default": "Sharing your screen shares everything on it."}, {"id": "t2", "type": "string", "label": "Title 2", "default": "Even the app you didn&#39;t mean to show."}, {"id": "lblPrivate", "type": "string", "label": "Label: private app", "default": "An app you&#39;d rather keep private"}, {"id": "lblDock", "type": "string", "label": "Label: Dock icon", "default": "…and its icon in the Dock"}, {"id": "t3", "type": "string", "label": "Title 3", "default": "Backstage captures your screen with ScreenCaptureKit."}, {"id": "lblScreen", "type": "string", "label": "Label: your screen", "default": "Your screen"}, {"id": "t4", "type": "string", "label": "Title 4", "default": "A filter removes the apps you picked."}, {"id": "ex1", "type": "string", "label": "Exclusion 1", "default": "Chatter, picked by you"}, {"id": "ex2", "type": "string", "label": "Exclusion 2", "default": "Backstage itself"}, {"id": "ex3", "type": "string", "label": "Exclusion 3", "default": "Notification banners"}, {"id": "t5", "type": "string", "label": "Title 5", "default": "A crop removes the Dock and the menu bar."}, {"id": "lblCrop", "type": "string", "label": "Label: crop", "default": "visible frame only"}, {"id": "t6", "type": "string", "label": "Title 6", "default": "The result plays in the Stage window."}, {"id": "t7", "type": "string", "label": "Title 7", "default": "In the call, share that window, not your screen."}, {"id": "t8", "type": "string", "label": "Title 8", "default": "A hidden app opens? The Stage stays black until it&#39;s filtered."}, {"id": "lblCall", "type": "string", "label": "Label: call", "default": "What the call sees"}, {"id": "t9", "type": "string", "label": "Title 9", "default": "⌃⌥⌘B shows them when you want, and hides them again."}, {"id": "endLine", "type": "string", "label": "End card line", "default": "Share the Stage, not your screen."}, {"id": "lang", "type": "enum", "label": "Language", "default": "en", "options": [{"value": "en", "label": "English"}, {"value": "es", "label": "Spanish"}]}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #2B0716; }
+      #root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; }
+
+      /* Ground: curtain crimson with soft folds. Never moves. */
+      #c-ground { position: absolute; inset: 0; background: linear-gradient(180deg, #6E1230 0%, #5E0E28 40%, #2B0716 100%); }
+      #c-ground::after {
+        content: ""; position: absolute; inset: 0;
+        background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.22) 137px, rgba(0,0,0,0) 274px);
+      }
+
+      /* Titles */
+      .c-title { position: absolute; left: 192px; top: 100px; width: 1536px; z-index: 5; }
+      .c-title span { display: inline-block; font: 900 60px/1.1 Inter, sans-serif; letter-spacing: -0.01em; color: #fff; }
+
+      /* Shared label styles */
+      .c-label { position: absolute; font: 700 32px/1.2 Inter, sans-serif; color: #fff; white-space: nowrap; }
+      .c-mono { position: absolute; font: 700 28px/1.2 "JetBrains Mono", monospace; color: #fff; white-space: nowrap; }
+      .c-tag {
+        position: absolute; padding: 10px 18px 10px 16px; border-radius: 10px; background: #fff;
+        border-left: 7px solid #F0A12B; font: 700 30px/1.2 Inter, sans-serif; color: #1D1D1F;
+        white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+      }
+
+      /* World: everything the camera pans across in shots 1-6. */
+      #c-world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 1; }
+      #c-src {
+        position: absolute; left: 80px; top: 300px; width: 1300px; height: 812px; transform-origin: 0 0;
+        border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      }
+      .c-ring { position: absolute; border: 7px solid #F0A12B; border-radius: 20px; }
+      #c-ring-chat { left: 806px; top: 206px; width: 458px; height: 428px; }
+      #c-ring-dock { left: 787px; top: 726px; width: 76px; height: 76px; border-radius: 22px; }
+      .c-arrow { position: absolute; height: 6px; background: #fff; border-radius: 3px; transform-origin: 0 50%; }
+      .c-arrow::after {
+        content: ""; position: absolute; right: -4px; top: -9px;
+        border-left: 18px solid #fff; border-top: 12px solid transparent; border-bottom: 12px solid transparent;
+      }
+      #c-gate {
+        position: absolute; left: 830px; top: 250px; width: 90px; height: 506px; z-index: 3;
+        border-radius: 14px; background: linear-gradient(180deg, #4A0D24, #1E0510);
+        box-shadow: inset 4px 0 0 #F0A12B, inset -4px 0 0 #F0A12B, 0 18px 40px rgba(0,0,0,0.4);
+        transform-origin: 50% 100%;
+      }
+      .c-ex { position: absolute; font: 700 30px/1.2 Inter, sans-serif; color: #fff; white-space: nowrap; }
+      .c-ex::before { content: "− "; color: rgba(255,255,255,0.7); }
+      #c-out {
+        position: absolute; left: 1020px; top: 300px; width: 650px; height: 406px; z-index: 2;
+        border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      }
+      #c-croprect {
+        position: absolute; left: 4px; top: 13px; width: 642px; height: 346px;
+        border: 5px dashed #F0A12B; border-radius: 6px;
+      }
+      #c-stage {
+        position: absolute; left: 1780px; top: 290px; width: 880px; height: 512px;
+        border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+        transform-origin: 0 50%;
+      }
+      .c-winbar {
+        height: 44px; background: #ECECEE; display: flex; align-items: center; gap: 9px; padding: 0 16px;
+        position: relative; font: 700 22px Inter, sans-serif; color: #3A3A3C;
+      }
+      .c-winbar i { width: 15px; height: 15px; border-radius: 50%; background: #FF5F57; }
+      .c-winbar i:nth-child(2) { background: #FEBC2E; }
+      .c-winbar i:nth-child(3) { background: #28C840; }
+      .c-winbar span { position: absolute; left: 0; right: 0; text-align: center; }
+
+      /* Call window */
+      #c-call { position: absolute; inset: 0; z-index: 2; }
+      #c-call-win {
+        position: absolute; left: 210px; top: 260px; width: 1500px; height: 750px; transform-origin: 0 0;
+        border-radius: 18px; background: #F5F5F7; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+      }
+      .c-call-top { height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 700 26px Inter, sans-serif; color: #3A3A3C; }
+      .c-call-top b { width: 12px; height: 12px; border-radius: 50%; background: #28C840; }
+      #c-pres-area { position: absolute; left: 20px; top: 66px; width: 1150px; height: 612px; border-radius: 12px; overflow: hidden; background: #1C1C1E; }
+      #c-pres-black { position: absolute; inset: 0; background: #000; opacity: 0; }
+      #c-pres-ring { opacity: 0; position: absolute; left: 716px; top: 163px; width: 398px; height: 372px; border: 7px solid #F0A12B; border-radius: 18px; }
+      #c-pres-bar {
+        position: absolute; left: 0; top: 0; right: 0; height: 46px; background: #FF3B30; color: #fff;
+        font: 700 30px/46px Inter, sans-serif; padding-left: 20px;
+      }
+      .c-tile {
+        position: absolute; left: 1190px; width: 290px; height: 200px; border-radius: 12px; background: #3A3A3C;
+        display: grid; place-items: center; color: #fff;
+      }
+      .c-tile b { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font: 900 34px Inter, sans-serif; }
+      .c-tile span { position: absolute; left: 14px; bottom: 10px; font: 700 26px Inter, sans-serif; }
+      .c-controls { position: absolute; left: 0; right: 0; top: 692px; display: flex; justify-content: center; gap: 22px; }
+      .c-controls i { width: 46px; height: 46px; border-radius: 50%; background: #D1D1D6; }
+      .c-controls i:last-child { background: #FF3B30; }
+      #c-picker {
+        position: absolute; left: 300px; top: 120px; width: 900px; height: 500px; border-radius: 18px; background: #fff;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      }
+      #c-picker h3 { position: absolute; left: 40px; top: 32px; font: 700 32px Inter, sans-serif; color: #1D1D1F; }
+      .c-opt { position: absolute; top: 100px; width: 380px; height: 238px; border-radius: 12px; overflow: hidden; background: #2C2C2E; box-shadow: 0 0 0 2px #D1D1D6; }
+      .c-opt-label { position: absolute; top: 352px; font: 700 28px Inter, sans-serif; color: #1D1D1F; white-space: nowrap; }
+      #c-pick-ring { opacity: 0; position: absolute; left: 472px; top: 92px; width: 396px; height: 254px; border: 6px solid #F0A12B; border-radius: 16px; }
+      .c-btn { position: absolute; top: 420px; width: 140px; height: 50px; border-radius: 12px; font: 700 28px/50px Inter, sans-serif; text-align: center; }
+      #c-btn-cancel { left: 560px; background: #E5E5EA; color: #1D1D1F; }
+      #c-btn-share { left: 720px; background: #0A84FF; color: #fff; }
+      #c-cursor { position: absolute; left: 0; top: 0; width: 44px; height: 56px; z-index: 5; }
+
+      /* Shot 8-9 elements */
+      #c-ins { position: absolute; inset: 0; z-index: 3; }
+      #c-ins-box { position: absolute; left: 80px; top: 330px; width: 620px; height: 387px; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+      #c-lbl-call { position: absolute; inset: 0; z-index: 3; }
+      #c-keys { position: absolute; inset: 0; z-index: 3; }
+      .c-key {
+        position: absolute; top: 790px; width: 120px; height: 120px; border-radius: 22px; background: #F5F5F7;
+        box-shadow: 0 9px 0 #A9A9B4, 0 18px 30px rgba(0,0,0,0.35);
+        display: grid; place-items: center; font: 900 58px Inter, sans-serif; color: #1D1D1F;
+      }
+
+      /* Desktop mock (1300 x 812 base). Built by buildDesk() into .c-deskhost elements. */
+      .desk { position: absolute; left: 0; top: 0; width: 1300px; height: 812px; overflow: hidden; transform-origin: 0 0; font-family: Inter, sans-serif; }
+      .desk-wall { position: absolute; inset: 0; background: linear-gradient(160deg, #F1E3CF 0%, #D9B48F 60%, #B88A63 100%); }
+      .desk-menubar { position: absolute; left: 0; top: 0; width: 1300px; height: 26px; background: rgba(255,255,255,0.75); display: flex; align-items: center; gap: 18px; padding: 0 16px; font-size: 14px; color: #1D1D1F; }
+      .desk-mb-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+      .desk-mb-right .bs-glyph { width: 26px; height: 22px; color: #1D1D1F; --bs-glyph-gap: #F6F1EA; }
+      .win { position: absolute; background: #fff; border-radius: 12px; box-shadow: 0 14px 34px rgba(0,0,0,0.28); overflow: hidden; }
+      .win-bar { height: 30px; background: #ECECEE; display: flex; align-items: center; gap: 7px; padding: 0 12px; position: relative; font-size: 13px; color: #6E6E73; }
+      .win-bar i { width: 11px; height: 11px; border-radius: 50%; background: #FF5F57; }
+      .win-bar i:nth-child(2) { background: #FEBC2E; }
+      .win-bar i:nth-child(3) { background: #28C840; }
+      .win-bar span { position: absolute; left: 0; right: 0; text-align: center; }
+      .ln { height: 12px; border-radius: 6px; background: #E3E3E8; margin: 14px 18px; }
+      .notes-body { display: flex; height: 440px; }
+      .notes-side { width: 140px; background: #FFF6D6; padding-top: 6px; }
+      .notes-side .ln { background: #F2DC8C; margin: 14px 14px; }
+      .notes-main { flex: 1; padding-top: 10px; }
+      .addr { height: 26px; margin: 12px 16px; border-radius: 8px; background: #F0F0F3; }
+      .hero { height: 160px; margin: 6px 16px 10px; border-radius: 10px; background: linear-gradient(135deg, #F6C99B, #E8956B); }
+      .chat-body { display: flex; height: 370px; }
+      .chat-side { width: 96px; background: #30B862; padding-top: 14px; }
+      .chat-side b { display: block; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.4); margin: 0 auto 16px; }
+      .chat-main { flex: 1; padding-top: 6px; }
+      .bub { height: 36px; border-radius: 18px; margin: 16px 18px; background: #ECECEE; width: 62%; }
+      .bub.me { margin-left: auto; background: #30B862; width: 48%; }
+      .ban {
+        position: absolute; left: 950px; top: 40px; width: 330px; height: 72px; border-radius: 16px; background: rgba(255,255,255,0.96);
+        box-shadow: 0 10px 26px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 15px; color: #1D1D1F;
+      }
+      .ban-ic { width: 42px; height: 42px; border-radius: 10px; background: #30B862; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 20px; }
+      .dock { position: absolute; left: 435px; top: 724px; width: 430px; height: 80px; border-radius: 22px; background: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 14px; padding: 0 12px; }
+      .dk { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; color: #fff; font: 900 22px Inter, sans-serif; position: relative; flex: none; }
+      .dk .dot { position: absolute; bottom: -9px; left: 25px; width: 6px; height: 6px; border-radius: 50%; background: #1D1D1F; }
+      .c-deskhost { position: absolute; left: 0; top: 0; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <!-- Masks glyph (shared snippet) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <path id="bs-mask-comedy" fill-rule="evenodd"
+          d="M50 0 C78 0 100 6 100 20 C100 74 78 115 50 115 C22 115 0 74 0 20 C0 6 22 0 50 0 Z
+             M16 42 Q29 25 42 42 Q29 36 16 42 Z
+             M58 42 Q71 25 84 42 Q71 36 58 42 Z
+             M20 66 Q50 108 80 66 Q50 80 20 66 Z" />
+        <path id="bs-mask-tragedy" fill-rule="evenodd"
+          d="M50 0 C78 0 100 6 100 20 C100 74 78 115 50 115 C22 115 0 74 0 20 C0 6 22 0 50 0 Z
+             M16 46 Q29 57 42 38 Q29 46 16 46 Z
+             M58 38 Q71 57 84 46 Q71 46 58 38 Z
+             M26 92 Q50 60 74 92 Q50 76 26 92 Z" />
+        <symbol id="bs-masks" viewBox="0 0 200 170">
+          <g transform="translate(12 22) rotate(-16 50 57)">
+            <use href="#bs-mask-tragedy" fill="currentColor" />
+          </g>
+          <g transform="translate(88 34) rotate(14 50 57)">
+            <use href="#bs-mask-comedy" fill="currentColor"
+                 stroke="var(--bs-glyph-gap, #fff)" stroke-width="9" paint-order="stroke" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="root" data-composition-id="main" data-start="0" data-duration="52" data-width="1920" data-height="1080">
+      <div id="c-ground"></div>
+
+      <!-- ============ WORLD (shots 1-6) ============ -->
+      <div id="c-world" class="clip" data-start="0" data-duration="30" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow data-layout-allow-overlap>
+        <div id="c-src" data-hold>
+          <div id="c-src-host" class="c-deskhost" data-desk='{"p":"src","s":1,"chatter":1,"banner":1,"bannerHidden":1}' data-layout-ignore></div>
+          <div id="c-ring-chat" class="c-ring"></div>
+          <div id="c-ring-dock" class="c-ring"></div>
+        </div>
+        <div id="c-tag-private" class="c-tag" style="left:1113px; top:398px" data-var-text="lblPrivate">An app you'd rather keep private</div>
+        <div id="c-tag-dock" class="c-tag" style="left:880px; top:858px" data-var-text="lblDock">…and its icon in the Dock</div>
+
+        <div id="c-lbl-screen" class="c-label" style="left:80px; top:250px" data-var-text="lblScreen">Your screen</div>
+        <div id="c-lbl-sck" class="c-mono" style="left:80px; top:724px">ScreenCaptureKit</div>
+        <div id="c-arrow1" class="c-arrow" style="left:742px; top:500px; width:76px"></div>
+        <div id="c-gate"><svg class="bs-glyph" style="position:absolute; left:13px; top:226px; width:64px; height:55px; color:#F0A12B; --bs-glyph-gap:#310918"><use href="#bs-masks" /></svg></div>
+        <div id="c-lbl-filter" class="c-mono" style="left:752px; top:772px">SCContentFilter</div>
+        <div id="c-ex1" class="c-ex" style="left:752px; top:822px" data-var-text="ex1">Chatter, picked by you</div>
+        <div id="c-ex2" class="c-ex" style="left:752px; top:864px" data-var-text="ex2">Backstage itself</div>
+        <div id="c-ex3" class="c-ex" style="left:752px; top:906px" data-var-text="ex3">Notification banners</div>
+        <div id="c-arrow2" class="c-arrow" style="left:932px; top:500px; width:76px"></div>
+        <div id="c-out" data-hold>
+          <div id="c-out-host" class="c-deskhost" data-desk='{"p":"out","s":0.5,"chatter":1,"banner":1}' data-layout-ignore></div>
+          <div id="c-croprect"></div>
+        </div>
+        <div id="c-lbl-crop" style="position:absolute; left:1020px; top:724px; white-space:nowrap">
+          <span class="c-mono" style="position:static">sourceRect</span>
+          <span class="c-label" style="position:static; margin-left:10px" data-var-text="lblCrop">visible frame only</span>
+        </div>
+        <div id="c-arrow3" class="c-arrow" style="left:1684px; top:500px; width:80px"></div>
+        <div id="c-stage">
+          <div class="c-winbar"><i></i><i></i><i></i><span>Backstage Stage</span></div>
+          <div style="position:relative; width:880px; height:468px">
+            <div id="c-stage-host" class="c-deskhost" data-desk='{"p":"stg","s":0.677,"crop":1}' data-layout-ignore></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ CALL (shots 7-9) ============ -->
+      <div id="c-call" class="clip" data-start="29.2" data-duration="18.3" data-track-index="2" data-track-kind="graphics" data-layout-allow-overflow data-layout-allow-overlap>
+        <div id="c-call-win">
+          <div class="c-call-top"><b></b>Weekly sync</div>
+          <div id="c-pres-area">
+            <div id="c-pres-host" class="c-deskhost" data-desk='{"p":"pres","s":0.8846,"crop":1,"chatter":1,"chatterHidden":1}' data-layout-ignore></div>
+            <div id="c-pres-ring"></div>
+            <div id="c-pres-black"></div>
+            <div id="c-pres-bar">You are presenting · Backstage Stage</div>
+          </div>
+          <div class="c-tile" style="top:66px"><b style="background:#C2410C">AL</b><span>Ana</span></div>
+          <div class="c-tile" style="top:282px"><b style="background:#0F766E">JM</b><span>Jordan</span></div>
+          <div class="c-controls"><i></i><i></i><i></i><i></i></div>
+          <div id="c-picker">
+            <h3>Choose what to share</h3>
+            <div class="c-opt" style="left:40px">
+              <div id="c-pickA-host" class="c-deskhost" data-desk='{"p":"pka","s":0.2923,"chatter":1,"banner":1}' data-layout-ignore></div>
+            </div>
+            <div class="c-opt-label" style="left:40px">Entire screen</div>
+            <div class="c-opt" style="left:480px">
+              <div style="position:absolute; left:0; top:18px; width:380px; height:202px">
+                <div id="c-pickB-host" class="c-deskhost" data-desk='{"p":"pkb","s":0.2923,"crop":1}' data-layout-ignore></div>
+              </div>
+            </div>
+            <div class="c-opt-label" style="left:480px">Window · Backstage Stage</div>
+            <div id="c-pick-ring"></div>
+            <div id="c-btn-cancel" class="c-btn">Cancel</div>
+            <div id="c-btn-share" class="c-btn">Share</div>
+          </div>
+          <svg id="c-cursor" viewBox="0 0 44 56">
+            <path d="M4 3 L4 46 L15 35 L23 53 L31 49 L23 32 L39 32 Z" fill="#1D1D1F" stroke="#fff" stroke-width="3" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+
+      <div id="c-lbl-call" class="clip" data-start="36.6" data-duration="10.9" data-track-index="3" data-track-kind="graphics">
+        <div id="c-lbl-call-in" class="c-label" style="left:780px; top:250px" data-var-text="lblCall">What the call sees</div>
+      </div>
+
+      <div id="c-ins" class="clip" data-start="36.6" data-duration="10.9" data-track-index="3" data-track-kind="graphics" data-layout-allow-overflow>
+        <div id="c-ins-wrap" style="position:absolute; inset:0">
+          <div id="c-ins-lbl" class="c-label" style="left:80px; top:280px" data-var-text="lblScreen">Your screen</div>
+          <div id="c-ins-box">
+            <div id="c-ins-host" class="c-deskhost" data-desk='{"p":"ins","s":0.477,"chatter":1,"chatterHidden":1,"dockIdle":1}' data-layout-ignore></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="c-keys" class="clip" data-start="42.3" data-duration="5.2" data-track-index="4" data-track-kind="graphics">
+        <div id="c-key-1" class="c-key" style="left:117px">⌃</div>
+        <div id="c-key-2" class="c-key" style="left:259px">⌥</div>
+        <div id="c-key-3" class="c-key" style="left:401px">⌘</div>
+        <div id="c-key-4" class="c-key" style="left:543px">B</div>
+      </div>
+
+      <!-- ============ TITLES ============ -->
+      <div id="c-t1" class="c-title clip" data-start="0.4" data-duration="4.6" data-track-index="5" data-track-kind="graphics"><span id="c-t1-in" data-var-text="t1">Sharing your screen shares everything on it.</span></div>
+      <div id="c-t2" class="c-title clip" data-start="5" data-duration="5" data-track-index="5" data-track-kind="graphics"><span id="c-t2-in" data-var-text="t2">Even the app you didn't mean to show.</span></div>
+      <div id="c-t3" class="c-title clip" data-start="10" data-duration="4.5" data-track-index="5" data-track-kind="graphics"><span id="c-t3-in" data-var-text="t3">Backstage captures your screen with ScreenCaptureKit.</span></div>
+      <div id="c-t4" class="c-title clip" data-start="14.5" data-duration="5.5" data-track-index="5" data-track-kind="graphics"><span id="c-t4-in" data-var-text="t4">A filter removes the apps you picked.</span></div>
+      <div id="c-t5" class="c-title clip" data-start="20" data-duration="5" data-track-index="5" data-track-kind="graphics"><span id="c-t5-in" data-var-text="t5">A crop removes the Dock and the menu bar.</span></div>
+      <div id="c-t6" class="c-title clip" data-start="25" data-duration="4" data-track-index="5" data-track-kind="graphics"><span id="c-t6-in" data-var-text="t6">The result plays in the Stage window.</span></div>
+      <div id="c-t7" class="c-title clip" data-start="29" data-duration="7" data-track-index="5" data-track-kind="graphics"><span id="c-t7-in" data-var-text="t7">In the call, share that window, not your screen.</span></div>
+      <div id="c-t8" class="c-title clip" data-start="36" data-duration="6" data-track-index="5" data-track-kind="graphics"><span id="c-t8-in" data-var-text="t8">A hidden app opens? The Stage stays black until it's filtered.</span></div>
+      <div id="c-t9" class="c-title clip" data-start="42" data-duration="5.5" data-track-index="5" data-track-kind="graphics"><span id="c-t9-in" data-var-text="t9">⌃⌥⌘B shows them when you want, and hides them again.</span></div>
+
+      <!-- ============ END CARD (shared snippet) ============ -->
+      <style>
+        .bs-end { position: absolute; inset: 0; overflow: hidden; z-index: 9; background: linear-gradient(180deg, #A3203F 0%, #5E0E28 45%, #2B0716 100%); }
+        .bs-end-folds { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.26) 137px, rgba(0,0,0,0) 274px); }
+        .bs-end-spot { position: absolute; inset: 0; background: radial-gradient(ellipse 760px 560px at 50% 44%, rgba(255,217,160,0.28), rgba(255,217,160,0) 70%); }
+        .bs-end-icon { position: absolute; left: 820px; top: 190px; width: 280px; height: 280px; }
+        .bs-end-name { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: 900 120px/1 Inter, sans-serif; letter-spacing: -0.02em; color: #fff; }
+        .bs-end-line { position: absolute; left: 0; right: 0; top: 660px; text-align: center; font: 700 48px/1.2 Inter, sans-serif; color: #F0A12B; }
+      </style>
+      <div id="c-end" class="bs-end clip" data-start="47.5" data-duration="4.5" data-track-index="9" data-track-kind="graphics">
+        <div class="bs-end-folds"></div>
+        <div class="bs-end-spot"></div>
+        <img id="c-end-icon" class="bs-end-icon" src="assets/app-icon.png" alt="" />
+        <div id="c-end-name" class="bs-end-name">Backstage</div>
+        <div id="c-end-line" class="bs-end-line" data-var-text="endLine">Share the Stage, not your screen.</div>
+      </div>
+
+      <!-- ============ AUDIO ============ -->
+      <audio id="c-music" class="clip" src="assets/audio/music.wav" data-start="0" data-duration="52" data-media-start="20" data-volume="0.55" data-fade-in="0.4" data-fade-out="2.5" data-track-index="10"></audio>
+      <audio id="c-sfx-banner" class="clip" src="assets/audio/tick.mp3" data-start="2.0" data-duration="0.4" data-volume="0.9" data-track-index="11"></audio>
+      <audio id="c-sfx-ring1" class="clip" src="assets/audio/tick.mp3" data-start="5.3" data-duration="0.4" data-volume="0.8" data-track-index="11"></audio>
+      <audio id="c-sfx-ring2" class="clip" src="assets/audio/tick.mp3" data-start="6.5" data-duration="0.4" data-volume="0.8" data-track-index="11"></audio>
+      <audio id="c-sfx-gate" class="clip" src="assets/audio/tick.mp3" data-start="12.4" data-duration="0.4" data-volume="0.9" data-track-index="11"></audio>
+      <audio id="c-sfx-ex1" class="clip" src="assets/audio/tick.mp3" data-start="14.8" data-duration="0.4" data-volume="0.7" data-track-index="11"></audio>
+      <audio id="c-sfx-ex2" class="clip" src="assets/audio/tick.mp3" data-start="15.3" data-duration="0.4" data-volume="0.7" data-track-index="11"></audio>
+      <audio id="c-sfx-ex3" class="clip" src="assets/audio/tick.mp3" data-start="15.8" data-duration="0.4" data-volume="0.7" data-track-index="11"></audio>
+      <audio id="c-sfx-filter" class="clip" src="assets/audio/swish.mp3" data-start="17.01" data-duration="1.05" data-volume="1" data-track-index="12"></audio>
+      <audio id="c-sfx-crop" class="clip" src="assets/audio/tick.mp3" data-start="20.4" data-duration="0.4" data-volume="0.8" data-track-index="11"></audio>
+      <audio id="c-sfx-cropout" class="clip" src="assets/audio/swish.mp3" data-start="21.81" data-duration="1.05" data-volume="0.7" data-track-index="12"></audio>
+      <audio id="c-sfx-pan" class="clip" src="assets/audio/swish.mp3" data-start="25.1" data-duration="1.05" data-volume="0.5" data-track-index="12"></audio>
+      <audio id="c-sfx-click1" class="clip" src="assets/audio/click.mp3" data-start="31.23" data-duration="0.3" data-volume="0.9" data-track-index="13"></audio>
+      <audio id="c-sfx-click2" class="clip" src="assets/audio/click.mp3" data-start="32.13" data-duration="0.3" data-volume="0.9" data-track-index="13"></audio>
+      <audio id="c-sfx-key1" class="clip" src="assets/audio/click.mp3" data-start="43.23" data-duration="0.3" data-volume="1" data-track-index="13"></audio>
+      <audio id="c-sfx-key2" class="clip" src="assets/audio/click.mp3" data-start="45.23" data-duration="0.3" data-volume="1" data-track-index="13"></audio>
+      <audio id="c-sfx-hide" class="clip" src="assets/audio/swish.mp3" data-start="45.21" data-duration="1.05" data-volume="0.8" data-track-index="12"></audio>
+      <audio id="c-sfx-end" class="clip" src="assets/audio/tick.mp3" data-start="48.15" data-duration="0.4" data-volume="0.9" data-track-index="11"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      // ---------- Desktop mock builder (deterministic, runs once at init) ----------
+      function buildDesk(o) {
+        const p = o.p;
+        const top = o.crop ? -26 : 0;
+        const menubar = o.crop ? "" : `
+          <div id="${p}-menubar" class="desk-menubar"><b>Notes</b><span>File</span><span>Edit</span><span>View</span><span>Window</span>
+            <div class="desk-mb-right"><svg class="bs-glyph"><use href="#bs-masks"/></svg><span>Wed 10:24</span></div></div>`;
+        const chatter = !o.chatter ? "" : `
+          <div id="${p}-chatter" class="win" style="left:820px;top:220px;width:430px;height:400px;${o.chatterHidden ? "opacity:0;" : ""}">
+            <div class="win-bar"><i></i><i></i><i></i><span>Chatter</span></div>
+            <div class="chat-body"><div class="chat-side"><b></b><b></b><b></b><b></b></div>
+              <div class="chat-main"><div class="bub"></div><div class="bub me"></div><div class="bub" style="width:70%"></div><div class="bub me" style="width:36%"></div><div class="bub" style="width:54%"></div></div></div>
+          </div>`;
+        const banner = !o.banner ? "" : `
+          <div id="${p}-banner" class="ban" style="${o.bannerHidden ? "opacity:0;" : ""}"><div class="ban-ic">C</div>
+            <div><b>Chatter</b><div>Are you free tonight?</div></div></div>`;
+        const dock = o.crop ? "" : `
+          <div id="${p}-dock" class="dock">
+            <div class="dk" style="background:#5AA9E6">F</div><div class="dk" style="background:#F7C948">N</div>
+            <div class="dk" style="background:#3A7BFF">B</div><div class="dk" style="background:#FF5A5F">T</div>
+            <div class="dk" style="background:#2D2D2D">{ }</div>
+            <div id="${p}-dockchat" class="dk" style="background:#30B862">C<span id="${p}-dockdot" class="dot" style="${o.dockIdle ? "opacity:0;" : ""}"></span></div>
+          </div>`;
+        return `<div class="desk" style="top:${top}px;transform:scale(${o.s})">
+          <div class="desk-wall"></div>
+          <div class="win" style="left:60px;top:70px;width:440px;height:470px">
+            <div class="win-bar"><i></i><i></i><i></i><span>Notes</span></div>
+            <div class="notes-body"><div class="notes-side"><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+              <div class="notes-main"><div class="ln" style="width:60%;height:18px"></div><div class="ln"></div><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:50%"></div></div></div>
+          </div>
+          <div class="win" style="left:420px;top:120px;width:640px;height:500px">
+            <div class="win-bar"><i></i><i></i><i></i><span>Browser</span></div>
+            <div class="addr"></div><div class="hero"></div>
+            <div class="ln" style="width:70%;height:18px"></div><div class="ln"></div><div class="ln"></div><div class="ln" style="width:80%"></div>
+          </div>
+          ${chatter}${banner}${menubar}${dock}
+        </div>`;
+      }
+      document.querySelectorAll(".c-deskhost").forEach((host) => {
+        const o = JSON.parse(host.dataset.desk);
+        host.style.width = 1300 * o.s + "px";
+        host.style.height = (o.crop ? 692 : 812) * o.s + "px";
+        host.innerHTML = buildDesk(o);
+      });
+
+      // ---------- End card helper (shared snippet) ----------
+      function bsEndCard(tl, prefix, t0) {
+        tl.fromTo(`#${prefix}-end-icon`, { y: -260, scale: 0.6, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, t0 + 0.1);
+        tl.fromTo(`#${prefix}-end-name`, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, t0 + 0.55);
+        tl.fromTo(`#${prefix}-end-line`, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, t0 + 0.8);
+      }
+
+      // ---------- Timeline ----------
+      const tl = gsap.timeline({ paused: true });
+      const ENTER = "power3.out", MOVE = "power2.inOut", EXIT = "power2.in";
+      const WIPE_FROM = { clipPath: "inset(0% 100% 0% 0%)" };
+      const WIPE_TO = { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power2.out" };
+      const wipe = (sel, t, d) => tl.fromTo(sel, WIPE_FROM, { ...WIPE_TO, ...(d ? { duration: d } : {}) }, t);
+      const show = (sel, t, d = 0.3) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d, ease: ENTER }, t);
+      const hide = (sel, t, d = 0.2) => tl.to(sel, { opacity: 0, duration: d, ease: EXIT }, t);
+      const swish = (sel, t) => tl.to(sel, { scale: 0.9, opacity: 0, duration: 0.3, ease: EXIT, transformOrigin: "50% 50%" }, t);
+
+      // Titles: wipe in at their clip start.
+      [["c-t1", 0.4], ["c-t2", 5], ["c-t3", 10], ["c-t4", 14.5], ["c-t5", 20], ["c-t6", 25], ["c-t7", 29], ["c-t8", 36], ["c-t9", 42]]
+        .forEach(([id, t]) => wipe(`#${id}-in`, t, 0.45));
+
+      // S1 hero desktop + banner arrives.
+      tl.fromTo("#src-banner", { x: 360, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: ENTER }, 2.0);
+
+      // S2 the leak: rings and tags.
+      tl.fromTo("#c-ring-chat", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: ENTER }, 5.3);
+      wipe("#c-tag-private", 5.5);
+      tl.fromTo("#c-ring-dock", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: ENTER }, 6.5);
+      wipe("#c-tag-dock", 6.7);
+
+      // S3 the desktop becomes the diagram's input.
+      hide(["#c-ring-chat", "#c-ring-dock", "#c-tag-private", "#c-tag-dock"], 10.0);
+      tl.fromTo("#c-src", { scale: 0.9, x: 295, y: -30 }, { scale: 0.5, x: 0, y: 0, duration: 1.0, ease: MOVE }, 10.2);
+      wipe("#c-lbl-screen", 11.0);
+      wipe("#c-lbl-sck", 11.3);
+      tl.fromTo("#c-arrow1", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: ENTER }, 11.8);
+      tl.fromTo("#c-gate", { scaleY: 0 }, { scaleY: 1, duration: 0.45, ease: ENTER }, 12.4);
+      wipe("#c-lbl-filter", 12.8);
+
+      // S4 the filter removes the picked app and the banner.
+      wipe("#c-ex1", 14.8); wipe("#c-ex2", 15.3); wipe("#c-ex3", 15.8);
+      tl.fromTo("#c-arrow2", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: ENTER }, 16.3);
+      tl.fromTo("#c-out", { x: -290, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: MOVE }, 16.6);
+      swish("#out-chatter", 17.2);
+      swish("#out-banner", 17.2);
+      tl.fromTo("#c-ex1", { color: "#FFFFFF" }, { color: "#F0A12B", duration: 0.2 }, 17.2);
+
+      // S5 the crop removes Dock and menu bar.
+      tl.fromTo("#c-croprect", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: ENTER }, 20.4);
+      wipe("#c-lbl-crop", 20.8);
+      tl.to("#out-menubar", { y: -26, opacity: 0, duration: 0.3, ease: EXIT }, 22.0);
+      tl.to("#out-dock", { y: 90, opacity: 0, duration: 0.3, ease: EXIT }, 22.0);
+
+      // S6 camera pans to the Stage window.
+      tl.to(["#c-src", "#c-lbl-screen", "#c-lbl-sck", "#c-arrow1", "#c-gate", "#c-lbl-filter", "#c-ex1", "#c-ex2", "#c-ex3", "#c-arrow2"], { opacity: 0, duration: 0.4, ease: EXIT }, 25.2);
+      tl.fromTo("#c-world", { x: 0 }, { x: -960, duration: 1.2, ease: MOVE }, 25.2);
+      tl.fromTo("#c-arrow3", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: ENTER }, 26.4);
+      tl.fromTo("#c-stage", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.45, ease: ENTER }, 26.7);
+
+      // S7 the call: pick the Stage window and share it.
+      tl.to("#c-world", { opacity: 0, duration: 0.5, ease: EXIT }, 29.3);
+      tl.fromTo("#c-call-win", { y: 820 }, { y: 0, duration: 0.6, ease: ENTER }, 29.2);
+      tl.fromTo("#c-pres-host", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 29.2);
+      tl.fromTo("#c-pres-bar", { y: -46 }, { y: -46, duration: 0.01 }, 29.2);
+      tl.fromTo("#c-cursor", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 30.2);
+      tl.fromTo("#c-cursor", { x: 1300, y: 650 }, { x: 960, y: 330, duration: 0.8, ease: MOVE }, 30.4);
+      tl.to("#c-cursor", { scale: 0.85, duration: 0.07, yoyo: true, repeat: 1, transformOrigin: "10% 5%" }, 31.25);
+      tl.to("#c-pick-ring", { opacity: 1, duration: 0.12 }, 31.3);
+      tl.to("#c-cursor", { x: 1080, y: 556, duration: 0.6, ease: MOVE }, 31.5);
+      tl.to("#c-cursor", { scale: 0.85, duration: 0.07, yoyo: true, repeat: 1, transformOrigin: "10% 5%" }, 32.15);
+      tl.fromTo("#c-btn-share", { backgroundColor: "#0A84FF" }, { backgroundColor: "#0060DF", duration: 0.1 }, 32.2);
+      tl.to("#c-picker", { opacity: 0, scale: 0.96, duration: 0.2, ease: EXIT, transformOrigin: "50% 50%" }, 32.4);
+      tl.to("#c-cursor", { opacity: 0, duration: 0.15 }, 32.4);
+      tl.to("#c-pres-host", { opacity: 1, duration: 0.3, ease: ENTER }, 32.5);
+      tl.to("#c-pres-bar", { y: 0, duration: 0.3, ease: ENTER }, 32.6);
+
+      // S8 fail closed: a hidden app launches on your screen.
+      tl.fromTo("#c-call-win", { x: 0, scale: 1 }, { x: 570, y: 40, scale: 0.7067, duration: 0.8, ease: MOVE }, 36.2);
+      wipe("#c-ins-wrap", 36.6, 0.5);
+      wipe("#c-lbl-call-in", 36.8);
+      tl.to("#c-pres-black", { opacity: 1, duration: 0.01 }, 38.0);
+      tl.to("#ins-dockchat", { y: -26, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 3 }, 38.0);
+      tl.to("#ins-dockdot", { opacity: 1, duration: 0.1 }, 38.6);
+      tl.fromTo("#ins-chatter", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.25, ease: ENTER, transformOrigin: "50% 50%" }, 38.6);
+      tl.to("#c-pres-black", { opacity: 0, duration: 0.01 }, 39.6);
+
+      // S9 the hotkey reveals and hides on purpose.
+      ["#c-key-1", "#c-key-2", "#c-key-3", "#c-key-4"].forEach((k, i) =>
+        tl.fromTo(k, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.7)" }, 42.3 + i * 0.06));
+      const press = (t) => {
+        tl.to(".c-key", { y: 8, duration: 0.06, ease: "power1.in" }, t);
+        tl.to(".c-key", { y: 0, duration: 0.14, ease: "power2.out" }, t + 0.1);
+      };
+      press(43.3);
+      tl.fromTo("#pres-chatter", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: ENTER }, 43.4);
+      tl.to("#c-pres-ring", { opacity: 1, duration: 0.2, ease: ENTER }, 43.45);
+      press(45.3);
+      swish(["#pres-chatter", "#c-pres-ring"], 45.4);
+
+      // S10 end card.
+      bsEndCard(tl, "c", 47.5);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

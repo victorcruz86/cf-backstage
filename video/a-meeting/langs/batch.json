@@ -1,0 +1,32 @@
+[
+  {
+    "lang": "en",
+    "t1": "You're sharing your screen",
+    "t2": "Everyone can see your chat and your Dock",
+    "t3": "Backstage keeps it off stage",
+    "t4": "Tick the apps you want to hide",
+    "t5": "You keep working. They only see the Stage",
+    "labelYou": "What you see",
+    "labelThem": "What they see",
+    "t6": "In the call, share the “Backstage Stage” window",
+    "t7": "Need to show it? Press ⌃⌥⌘B",
+    "t8": "Press again to send it backstage",
+    "t9": "Or show only the app you choose",
+    "endLine": "Share the Stage, not your screen."
+  },
+  {
+    "lang": "es",
+    "t1": "Estás compartiendo pantalla",
+    "t2": "Todos ven tu chat y tu Dock",
+    "t3": "Backstage lo deja tras el telón",
+    "t4": "Marca las apps que quieres ocultar",
+    "t5": "Tú sigues trabajando. Ellos solo ven el Stage",
+    "labelYou": "Lo que ves tú",
+    "labelThem": "Lo que ven ellos",
+    "t6": "Comparte la ventana “Backstage Stage”",
+    "t7": "¿Necesitas enseñarla? Pulsa ⌃⌥⌘B",
+    "t8": "Pulsa otra vez y vuelve tras el telón",
+    "t9": "O muestra solo la app que elijas",
+    "endLine": "Comparte el Stage, no tu pantalla."
+  }
+]

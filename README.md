@@ -8,6 +8,13 @@ result in a window called **Backstage Stage**. In Zoom, Meet or Teams you share
 that window instead of your whole screen. Participants see your desktop live,
 without the hidden apps.
 
+## Documentation and videos
+
+Open [`docs/index.html`](docs/index.html) for the full documentation in English and
+Spanish, with diagrams and three short explainer videos (also in both languages). Serve
+it locally with `python3 -m http.server 8765 --directory docs`. The video sources live in
+[`video/`](video/README.md).
+
 ## Features
 
 - **Hide selected apps**, or the reverse: **show only selected apps**.

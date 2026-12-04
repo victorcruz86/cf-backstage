@@ -1,0 +1,20 @@
+{
+  "t1": "Compartir pantalla enseña todo lo que hay en ella.",
+  "t2": "Incluso la app que no querías enseñar.",
+  "lblPrivate": "Una app que prefieres no enseñar",
+  "lblDock": "…y su icono en el Dock",
+  "t3": "Backstage captura tu pantalla con ScreenCaptureKit.",
+  "lblScreen": "Tu pantalla",
+  "t4": "Un filtro quita las apps que elegiste.",
+  "ex1": "Chatter, elegida por ti",
+  "ex2": "El propio Backstage",
+  "ex3": "Los avisos de notificación",
+  "t5": "Un recorte quita el Dock y la barra de menú.",
+  "lblCrop": "solo el área visible",
+  "t6": "El resultado se ve en la ventana Stage.",
+  "t7": "En la llamada, comparte esa ventana, no tu pantalla.",
+  "t8": "¿Se abre una app oculta? El Stage queda en negro hasta filtrarla.",
+  "lblCall": "Lo que ve la llamada",
+  "t9": "⌃⌥⌘B las muestra cuando quieras, y las vuelve a ocultar.",
+  "endLine": "Comparte el Stage, no tu pantalla."
+}

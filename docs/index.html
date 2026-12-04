@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Backstage · Documentation</title>
+  <meta name="description" content="Backstage hides selected apps from screen sharing on macOS." />
+  <link rel="icon" href="assets/app-icon.png" />
+  <style>
+    :root {
+      --curtain-deep: #2B0716;
+      --curtain: #5E0E28;
+      --curtain-light: #A3203F;
+      --gold: #F0A12B;
+      --gold-light: #FFE08A;
+      --ink: #1D1D1F;
+      --ink-2: #4A4A50;
+      --muted: #6E6E73;
+      --line: #E6E2E0;
+      --paper: #FBF8F6;
+      --card: #FFFFFF;
+      --danger: #D92D20;
+      --ok: #1E8A47;
+      --radius: 16px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); line-height: 1.6; font-size: 17px; }
+    a { color: var(--curtain-light); }
+    code, kbd { font-family: var(--mono); font-size: 0.9em; }
+    code { background: #F1ECE9; padding: 2px 6px; border-radius: 6px; }
+    kbd { display: inline-block; min-width: 1.8em; padding: 1px 7px; border-radius: 7px; border: 1px solid #D9D2CE;
+      border-bottom-width: 3px; background: #fff; text-align: center; }
+    pre { background: #1E1E22; color: #E5E5EA; padding: 16px 20px; border-radius: 12px; overflow-x: auto; font-size: 15px; line-height: 1.5; }
+    pre code { background: none; padding: 0; color: inherit; }
+
+    /* Layout */
+    .top { position: sticky; top: 0; z-index: 10; background: rgba(43, 7, 22, 0.92); backdrop-filter: blur(10px);
+      color: #fff; }
+    .top-in { max-width: 1160px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #fff; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; }
+    .nav { display: flex; gap: 18px; margin-left: 12px; font-size: 15px; flex-wrap: wrap; }
+    .nav a { color: rgba(255,255,255,.78); text-decoration: none; }
+    .nav a:hover { color: #fff; }
+    .lang { margin-left: auto; display: flex; border: 1px solid rgba(255,255,255,.3); border-radius: 10px; overflow: hidden; flex: none; }
+    .lang button { background: none; border: 0; color: rgba(255,255,255,.8); padding: 6px 12px; font: 600 14px var(--font); cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--gold); color: var(--curtain-deep); }
+
+    .hero { color: #fff; background:
+        radial-gradient(ellipse 60% 70% at 50% 30%, rgba(255,217,160,.22), rgba(255,217,160,0) 70%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.18) 90px, rgba(0,0,0,0) 180px),
+        linear-gradient(180deg, var(--curtain-light), var(--curtain) 55%, var(--curtain-deep)); }
+    .hero-in { max-width: 1160px; margin: 0 auto; padding: 64px 24px 72px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+    .hero img.icon { width: 112px; height: 112px; }
+    .hero h1 { font-size: 64px; line-height: 1; margin: 12px 0 14px; letter-spacing: -0.02em; }
+    .hero .tag { font-size: 26px; font-weight: 700; color: var(--gold); margin: 0 0 18px; }
+    .hero p.lead { font-size: 19px; color: rgba(255,255,255,.88); max-width: 34em; }
+    .hero .cta { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+    .btn.primary { background: var(--gold); color: var(--curtain-deep); }
+    .btn.ghost { border: 1px solid rgba(255,255,255,.4); color: #fff; }
+    .hero video { width: 100%; border-radius: 14px; box-shadow: 0 30px 70px rgba(0,0,0,.45); background: #000; aspect-ratio: 16/9; }
+
+    main { max-width: 1160px; margin: 0 auto; padding: 0 24px 80px; }
+    section { padding: 64px 0 8px; border-bottom: 1px solid var(--line); }
+    section:last-of-type { border-bottom: 0; }
+    h2 { font-size: 36px; letter-spacing: -0.01em; margin: 0 0 8px; }
+    h2 + .sub { color: var(--muted); margin: 0 0 28px; font-size: 18px; }
+    h3 { font-size: 21px; margin: 28px 0 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
+    .card h3 { margin-top: 0; }
+
+    /* Videos */
+    .film { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; margin-bottom: 36px; }
+    .film video { width: 100%; border-radius: 14px; background: #000; aspect-ratio: 16/9; box-shadow: 0 16px 40px rgba(0,0,0,.16); }
+    .film .role { color: var(--curtain-light); }
+    .film h3 { margin-top: 0; font-size: 24px; }
+    .film .dl { font-size: 15px; display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+
+    /* Figures */
+    figure { margin: 0; }
+    figure svg { width: 100%; height: auto; display: block; }
+    figcaption { color: var(--muted); font-size: 15px; margin-top: 10px; }
+    .diagram { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+
+    /* Steps */
+    ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+    ol.steps > li { counter-increment: s; position: relative; padding: 0 0 18px 52px; }
+    ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%;
+      background: var(--curtain); color: #fff; font-weight: 800; display: grid; place-items: center; }
+
+    /* Menu reference */
+    .menu-ref { display: grid; grid-template-columns: 340px 1fr; gap: 32px; align-items: start; }
+    .mock { margin-right: 34px; background: #F2F2F4; border-radius: 14px; padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.08);
+      font-size: 13.5px; color: var(--ink); }
+    .mock .hdr { display: flex; align-items: center; gap: 9px; position: relative; }
+    .mock .hdr svg { width: 30px; height: 26px; }
+    .mock .t { font-weight: 700; }
+    .mock .st { font-size: 11.5px; color: var(--muted); }
+    .mock .open { margin-left: auto; background: #E3E3E6; border-radius: 7px; padding: 3px 10px; }
+    .mock hr { border: 0; height: 1px; background: rgba(0,0,0,.09); margin: 11px 0; }
+    .mock .row { display: flex; align-items: center; gap: 8px; margin: 7px 0; position: relative; }
+    .mock .sw { margin-left: auto; width: 38px; height: 22px; border-radius: 11px; background: #D9D9DE; position: relative; }
+    .mock .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+    .mock .rd, .mock .cb { width: 15px; height: 15px; background: #fff; box-shadow: inset 0 0 0 1px #C7C7CC; flex: none; }
+    .mock .rd { border-radius: 50%; } .mock .rd.on { box-shadow: inset 0 0 0 4.5px #0A84FF; }
+    .mock .cb { border-radius: 4px; } .mock .cb.on { background: #0A84FF; box-shadow: none; }
+    .mock .ai { width: 18px; height: 18px; border-radius: 5px; color: #fff; font-size: 10px; font-weight: 900; display: grid; place-items: center; }
+    .mock .ft { font-size: 11px; color: var(--muted); display: flex; align-items: center; }
+    .mock .ft span { margin-left: auto; background: #E3E3E6; border-radius: 6px; padding: 2px 9px; color: var(--ink); font-size: 12px; }
+    .pin { position: absolute; right: -30px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: var(--curtain-deep);
+      font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+    dl.ref { margin: 0; }
+    dl.ref dt { font-weight: 700; display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    dl.ref dt .n { width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: var(--curtain-deep); font-size: 12.5px;
+      font-weight: 900; display: grid; place-items: center; flex: none; }
+    dl.ref dd { margin: 4px 0 0 34px; color: var(--ink-2); }
+
+    .callout { border: 1px solid #F3D9A6; background: #FFF7E8; padding: 14px 18px; border-radius: 12px; margin: 18px 0; }
+    .callout.warn { border-color: #F3C2BC; background: #FDF0EE; }
+    ul.limits li { margin-bottom: 10px; }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+    details summary { font-weight: 700; cursor: pointer; }
+    details p { margin: 10px 0 0; color: var(--ink-2); }
+    footer { text-align: center; color: var(--muted); font-size: 14px; padding: 40px 24px 60px; }
+
+    @media (max-width: 900px) {
+      .hero-in, .grid2, .film, .menu-ref { grid-template-columns: 1fr; }
+      .nav { display: none; }
+      .hero h1 { font-size: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Masks glyph used in diagrams and the menu mock (same paths as the app icon). -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <path id="m-comedy" fill-rule="evenodd" d="M50 0 C78 0 100 6 100 20 C100 74 78 115 50 115 C22 115 0 74 0 20 C0 6 22 0 50 0 Z M16 42 Q29 25 42 42 Q29 36 16 42 Z M58 42 Q71 25 84 42 Q71 36 58 42 Z M20 66 Q50 108 80 66 Q50 80 20 66 Z" />
+      <path id="m-tragedy" fill-rule="evenodd" d="M50 0 C78 0 100 6 100 20 C100 74 78 115 50 115 C22 115 0 74 0 20 C0 6 22 0 50 0 Z M16 46 Q29 57 42 38 Q29 46 16 46 Z M58 38 Q71 57 84 46 Q71 46 58 38 Z M26 92 Q50 60 74 92 Q50 76 26 92 Z" />
+      <symbol id="masks" viewBox="0 0 200 170">
+        <g transform="translate(12 22) rotate(-16 50 57)"><use href="#m-tragedy" fill="currentColor" /></g>
+        <g transform="translate(88 34) rotate(14 50 57)"><use href="#m-comedy" fill="currentColor" stroke="var(--gap, #fff)" stroke-width="9" paint-order="stroke" /></g>
+      </symbol>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" fill="#5E0E28" />
+      </marker>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="#"><img src="assets/app-icon.png" alt="" />Backstage</a>
+      <nav class="nav">
+        <a href="#videos" data-i18n="nav.videos">Videos</a>
+        <a href="#how" data-i18n="nav.how">How it works</a>
+        <a href="#install" data-i18n="nav.install">Install</a>
+        <a href="#use" data-i18n="nav.use">Use</a>
+        <a href="#privacy" data-i18n="nav.privacy">Privacy</a>
+        <a href="#limits" data-i18n="nav.limits">Limitations</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-in">
+      <div>
+        <img class="icon" src="assets/app-icon.png" alt="Backstage icon" />
+        <h1>Backstage</h1>
+        <p class="tag" data-i18n="hero.tag">Share the Stage, not your screen.</p>
+        <p class="lead" data-i18n="hero.lead">A macOS menu bar app that hides the apps you pick from screen sharing. It shows your desktop, minus those apps, the Dock and the menu bar, in a window called “Backstage Stage”. In your video call you share that window instead of your whole screen.</p>
+        <div class="cta">
+          <a class="btn primary" href="#videos" data-i18n="hero.watch">▶ Watch the 45-second video</a>
+          <a class="btn ghost" href="#install" data-i18n="hero.install">Install</a>
+        </div>
+      </div>
+      <video class="js-video" data-film="a-meeting" controls playsinline preload="metadata"></video>
+    </div>
+  </div>
+
+  <main>
+    <!-- Videos -->
+    <section id="videos">
+      <h2 data-i18n="videos.title">Videos</h2>
+      <p class="sub" data-i18n="videos.sub">Each video comes in English and Spanish. The page language picks the version.</p>
+
+      <div class="film">
+        <video class="js-video" data-film="a-meeting" controls playsinline preload="metadata"></video>
+        <div>
+          <h3 data-i18n="film.a.title">The meeting moment</h3>
+          <p><b class="role" data-i18n="film.a.role">Send this one</b>. <span data-i18n="film.a.text">The quickest way to explain Backstage to someone: a screen share leaks a personal chat, Backstage takes it off stage, and the hotkey brings it back when you need it.</span></p>
+          <div class="dl js-dl" data-film="a-meeting"></div>
+        </div>
+      </div>
+
+      <div class="film">
+        <video class="js-video" data-film="c-pipeline" controls playsinline preload="metadata"></video>
+        <div>
+          <h3 data-i18n="film.c.title">The pipeline</h3>
+          <p><b class="role" data-i18n="film.c.role">How it works</b>. <span data-i18n="film.c.text">One frame of your screen goes through ScreenCaptureKit, loses the hidden apps and the Dock, lands in the Stage window and goes out to the call. Good for developers and curious viewers.</span></p>
+          <div class="dl js-dl" data-film="c-pipeline"></div>
+        </div>
+      </div>
+
+      <div class="film">
+        <video class="js-video" data-film="b-theater" controls playsinline preload="metadata"></video>
+        <div>
+          <h3 data-i18n="film.b.title">The theater</h3>
+          <p><b class="role" data-i18n="film.b.role">Teaser</b>. <span data-i18n="film.b.text">The idea as a metaphor: your screen is a stage, your apps are actors, and Backstage sends the ones you choose behind the curtain.</span></p>
+          <div class="dl js-dl" data-film="b-theater"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how">
+      <h2 data-i18n="how.title">How it works</h2>
+      <p class="sub" data-i18n="how.sub">Backstage never changes what Zoom, Meet or Teams capture. It makes a filtered copy of your screen and you share that copy.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 1100 330" role="img" aria-labelledby="pipe-title">
+          <title id="pipe-title">Your screen, filter, Stage window, video call</title>
+          <style>
+            .bx { fill: #fff; stroke: #E6E2E0; stroke-width: 2; }
+            .bx-hi { fill: #FFF7E8; stroke: #F0A12B; stroke-width: 2.5; }
+            .lbl { font: 700 19px var(--font); fill: #1D1D1F; }
+            .sm { font: 400 14.5px var(--font); fill: #4A4A50; }
+            .mono { font: 600 13.5px var(--mono); fill: #A3203F; }
+            .ar { stroke: #5E0E28; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+          </style>
+          <!-- 1. Screen -->
+          <rect class="bx" x="10" y="40" width="230" height="250" rx="16" />
+          <rect x="30" y="62" width="190" height="118" rx="8" fill="#F1D9CC" />
+          <rect x="30" y="62" width="190" height="10" fill="#fff" opacity=".8" />
+          <rect x="42" y="84" width="96" height="70" rx="5" fill="#1E1E22" />
+          <rect x="146" y="90" width="64" height="60" rx="5" fill="#fff" stroke="#D92D20" stroke-width="3" />
+          <rect x="85" y="164" width="80" height="11" rx="4" fill="#fff" stroke="#D92D20" stroke-width="2" />
+          <text class="lbl" x="30" y="214" data-i18n="how.s1">Your screen</text>
+          <text class="sm" x="30" y="238" data-i18n="how.s1a">Every app, the Dock</text>
+          <text class="sm" x="30" y="258" data-i18n="how.s1b">and the menu bar</text>
+
+          <path class="ar" d="M246 165 H 300" />
+
+          <!-- 2. Filter -->
+          <rect class="bx-hi" x="306" y="40" width="250" height="250" rx="16" />
+          <svg x="326" y="58" width="58" height="50" style="color:#1D1D1F;--gap:#FFF7E8"><use href="#masks" /></svg>
+          <text class="lbl" x="326" y="138" data-i18n="how.s2">Backstage filter</text>
+          <text class="mono" x="326" y="166">SCContentFilter</text>
+          <text class="sm" x="326" y="190" data-i18n="how.s2a">− hidden apps</text>
+          <text class="sm" x="326" y="212" data-i18n="how.s2b">− Backstage itself</text>
+          <text class="sm" x="326" y="234" data-i18n="how.s2c">− notification banners</text>
+          <text class="mono" x="326" y="262">sourceRect</text>
+          <text class="sm" x="430" y="262" data-i18n="how.s2d">crops Dock + bar</text>
+
+          <path class="ar" d="M562 165 H 616" />
+
+          <!-- 3. Stage window -->
+          <rect class="bx" x="622" y="40" width="230" height="250" rx="16" />
+          <rect x="642" y="62" width="190" height="118" rx="8" fill="#ECECEF" />
+          <circle cx="654" cy="72" r="4" fill="#FF5F57" /><circle cx="666" cy="72" r="4" fill="#FEBC2E" /><circle cx="678" cy="72" r="4" fill="#28C840" />
+          <rect x="642" y="82" width="190" height="98" fill="#F1D9CC" />
+          <rect x="656" y="94" width="104" height="72" rx="5" fill="#1E1E22" />
+          <text class="lbl" x="642" y="214">Backstage Stage</text>
+          <text class="sm" x="642" y="238" data-i18n="how.s3a">A window that mirrors</text>
+          <text class="sm" x="642" y="258" data-i18n="how.s3b">the filtered screen</text>
+
+          <path class="ar" d="M858 165 H 912" />
+
+          <!-- 4. Call -->
+          <rect class="bx" x="918" y="40" width="172" height="250" rx="16" />
+          <rect x="934" y="62" width="140" height="80" rx="8" fill="#F1D9CC" />
+          <rect x="944" y="72" width="76" height="56" rx="4" fill="#1E1E22" />
+          <circle cx="950" cy="160" r="12" fill="#B85A1C" /><circle cx="984" cy="160" r="12" fill="#4C8BF5" /><circle cx="1018" cy="160" r="12" fill="#A3203F" />
+          <text class="lbl" x="934" y="214" data-i18n="how.s4">The call</text>
+          <text class="sm" x="934" y="238" data-i18n="how.s4a">Share the window,</text>
+          <text class="sm" x="934" y="258" data-i18n="how.s4b">not the screen</text>
+        </svg>
+        <figcaption data-i18n="how.cap">Hidden apps are removed at the capture step, so their pixels never reach the Stage window. Backstage itself is always excluded, which avoids a mirror loop.</figcaption>
+      </figure>
+
+      <div class="grid2" style="margin-top:28px">
+        <figure class="diagram">
+          <svg viewBox="0 0 520 300" role="img" aria-labelledby="you-title">
+            <title id="you-title">What you see</title>
+            <rect x="10" y="10" width="500" height="280" rx="14" fill="#F1D9CC" />
+            <rect x="10" y="10" width="500" height="20" rx="0" fill="#fff" opacity=".75" />
+            <svg x="400" y="13" width="18" height="15" style="color:#1D1D1F;--gap:#F7EDE7"><use href="#masks" /></svg>
+            <rect x="34" y="48" width="250" height="170" rx="8" fill="#1E1E22" />
+            <rect x="34" y="48" width="250" height="16" rx="8" fill="#2A2A2F" />
+            <rect x="52" y="80" width="140" height="8" rx="3" fill="#FF7AB2" /><rect x="52" y="98" width="190" height="8" rx="3" fill="#6BDFFF" /><rect x="52" y="116" width="120" height="8" rx="3" fill="#E5E5EA" />
+            <rect x="306" y="62" width="180" height="170" rx="8" fill="#fff" />
+            <rect x="306" y="62" width="180" height="18" rx="8" fill="#E9F8EE" />
+            <rect x="320" y="94" width="100" height="18" rx="9" fill="#EDEDF0" /><rect x="372" y="122" width="100" height="18" rx="9" fill="#1E8A47" /><rect x="320" y="150" width="120" height="18" rx="9" fill="#EDEDF0" />
+            <rect x="160" y="252" width="200" height="30" rx="10" fill="#fff" opacity=".7" />
+            <rect x="172" y="258" width="18" height="18" rx="4" fill="#3A7BFF" /><rect x="198" y="258" width="18" height="18" rx="4" fill="#2C2C2E" /><rect x="224" y="258" width="18" height="18" rx="4" fill="#1E8A47" /><rect x="250" y="258" width="18" height="18" rx="4" fill="#FF5A5F" />
+          </svg>
+          <figcaption data-i18n="how.you">What you see: your normal desktop, chat and Dock included.</figcaption>
+        </figure>
+        <figure class="diagram">
+          <svg viewBox="0 0 520 300" role="img" aria-labelledby="them-title">
+            <title id="them-title">What they see</title>
+            <rect x="10" y="10" width="500" height="280" rx="14" fill="#ECECEF" />
+            <circle cx="26" cy="22" r="5" fill="#FF5F57" /><circle cx="42" cy="22" r="5" fill="#FEBC2E" /><circle cx="58" cy="22" r="5" fill="#28C840" />
+            <text x="76" y="27" style="font:700 13px var(--font);fill:#3A3A3C">Backstage Stage</text>
+            <rect x="10" y="36" width="500" height="254" fill="#F1D9CC" />
+            <rect x="34" y="62" width="250" height="170" rx="8" fill="#1E1E22" />
+            <rect x="34" y="62" width="250" height="16" rx="8" fill="#2A2A2F" />
+            <rect x="52" y="94" width="140" height="8" rx="3" fill="#FF7AB2" /><rect x="52" y="112" width="190" height="8" rx="3" fill="#6BDFFF" /><rect x="52" y="130" width="120" height="8" rx="3" fill="#E5E5EA" />
+            <rect x="306" y="76" width="180" height="170" rx="8" fill="none" stroke="#A3203F" stroke-width="2" stroke-dasharray="7 6" />
+            <text x="396" y="166" text-anchor="middle" style="font:600 14px var(--font);fill:#A3203F" data-i18n="how.hiddenLbl">hidden</text>
+          </svg>
+          <figcaption data-i18n="how.them">What they see: the same desktop without the hidden app, the Dock or the menu bar.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section id="install">
+      <h2 data-i18n="install.title">Install and first run</h2>
+      <p class="sub" data-i18n="install.sub">Requirements: macOS 15 or later and the Xcode command line tools (Swift 6).</p>
+      <div class="grid2">
+        <div>
+          <h3 data-i18n="install.build">1. Build the app</h3>
+<pre><code>./scripts/build-app.sh
+open build/Backstage.app</code></pre>
+          <p data-i18n="install.sign">The script signs the app with your Apple Development identity when you have one, so the Screen Recording permission survives rebuilds. Always open the bundle; never run it with <code>swift run</code>.</p>
+        </div>
+        <div>
+          <h3 data-i18n="install.perm">2. Grant Screen Recording</h3>
+          <ol class="steps">
+            <li data-i18n="install.p1">Click the masks icon in the menu bar, then <b>Open Stage</b>.</li>
+            <li data-i18n="install.p2">macOS asks for <b>Screen Recording</b>. If it does not, click <b>Open Settings</b> in the Backstage menu.</li>
+            <li data-i18n="install.p3">In System Settings → Privacy &amp; Security → Screen Recording, turn on <b>Backstage</b>.</li>
+            <li data-i18n="install.p4">Back in the menu, click <b>Relaunch</b>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use -->
+    <section id="use">
+      <h2 data-i18n="use.title">Using Backstage</h2>
+      <p class="sub" data-i18n="use.sub">Everything lives in the menu bar icon. The app has no Dock icon.</p>
+
+      <div class="menu-ref">
+        <div class="mock" aria-label="Backstage menu">
+          <div class="hdr"><svg style="color:#1D1D1F;--gap:#F2F2F4"><use href="#masks" /></svg>
+            <div><div class="t">Backstage</div><div class="st">Capturing · filter active</div></div>
+            <div class="open">Open Stage</div><span class="pin" style="top:2px">1</span></div>
+          <hr />
+          <div class="row"><div>Reveal selected apps<div class="st">Hotkey: ⌃⌥⌘B</div></div><div class="sw"></div><span class="pin">2</span></div>
+          <div class="row"><div class="rd on"></div>Hide selected apps<span class="pin">3</span></div>
+          <div class="row"><div class="rd"></div>Show only selected apps</div>
+          <div class="row"><div class="cb on"></div>Crop out Dock and menu bar<span class="pin">4</span></div>
+          <div class="row"><div class="cb on"></div>Hide notification banners<span class="pin">5</span></div>
+          <hr />
+          <div class="row" style="font-weight:700">Apps to hide<span style="margin-left:auto;font-weight:400;color:#6E6E73">＋ Add…</span><span class="pin">6</span></div>
+          <div class="row"><div class="cb on"></div><div class="ai" style="background:#1E8A47">C</div>Chatter</div>
+          <div class="row"><div class="cb"></div><div class="ai" style="background:#FF5A5F">T</div>Tunes</div>
+          <div class="row"><div class="cb"></div><div class="ai" style="background:#3A7BFF">B</div>Browser</div>
+          <hr />
+          <div class="ft">Share the “Backstage Stage” window in your call.<span>Quit</span></div>
+        </div>
+        <dl class="ref">
+          <dt><span class="n">1</span><span data-i18n="use.r1t">Open Stage</span></dt>
+          <dd data-i18n="use.r1">Opens the “Backstage Stage” window and starts capturing. Closing the window stops the capture.</dd>
+          <dt><span class="n">2</span><span data-i18n="use.r2t">Reveal selected apps (⌃⌥⌘B)</span></dt>
+          <dd data-i18n="use.r2">Shows the selected apps in the Stage for a moment without stopping the share. Press the hotkey again to hide them. The menu bar icon turns into an eye while they are visible. Every launch starts hidden.</dd>
+          <dt><span class="n">3</span><span data-i18n="use.r3t">Mode</span></dt>
+          <dd data-i18n="use.r3">“Hide selected apps” shows everything except the ticked apps. “Show only selected apps” shows nothing but the ticked apps (the wallpaper is not shown either).</dd>
+          <dt><span class="n">4</span><span data-i18n="use.r4t">Crop out Dock and menu bar</span></dt>
+          <dd data-i18n="use.r4">On by default. Crops the Stage to the screen’s visible area, so nobody can see which apps are running.</dd>
+          <dt><span class="n">5</span><span data-i18n="use.r5t">Hide notification banners</span></dt>
+          <dd data-i18n="use.r5">On by default. Keeps notification banners out of the Stage.</dd>
+          <dt><span class="n">6</span><span data-i18n="use.r6t">Apps to hide / Add…</span></dt>
+          <dd data-i18n="use.r6">Tick running apps, or use Add… to pick apps that are not running. The list is saved by bundle ID, so it is still there next time.</dd>
+        </dl>
+      </div>
+
+      <h3 data-i18n="use.callTitle">In the video call</h3>
+      <ol class="steps">
+        <li data-i18n="use.c1">Open the Stage from the menu bar icon.</li>
+        <li data-i18n="use.c2">In Zoom, Meet, Teams or any call app, start sharing and choose <b>Window</b>, then <b>Backstage Stage</b>. Do not pick “Entire screen”.</li>
+        <li data-i18n="use.c3">Keep the Stage window behind your other windows or on a second display. It keeps capturing while covered, but not while minimized.</li>
+      </ol>
+      <div class="callout" data-i18n="use.tip">Tip: the people in the call see your mouse pointer moving on the Stage, just like a normal screen share.</div>
+    </section>
+
+    <!-- Privacy -->
+    <section id="privacy">
+      <h2 data-i18n="privacy.title">Privacy: it fails closed</h2>
+      <p class="sub" data-i18n="privacy.sub">When Backstage cannot be sure the filter is applied, it shows nothing rather than an unfiltered frame.</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 1100 220" role="img" aria-labelledby="fc-title">
+          <title id="fc-title">Blackout while a hidden app launches</title>
+          <style>
+            .tk { font: 600 14px var(--font); fill: #6E6E73; }
+            .ev { font: 700 16px var(--font); fill: #1D1D1F; }
+          </style>
+          <line x1="40" y1="130" x2="1060" y2="130" stroke="#E6E2E0" stroke-width="4" />
+          <rect x="40" y="96" width="330" height="68" rx="10" fill="#F1D9CC" />
+          <text class="ev" x="58" y="136" data-i18n="fc.a">Stage shows filtered frames</text>
+          <rect x="370" y="96" width="260" height="68" rx="10" fill="#1D1D1F" />
+          <text class="ev" x="388" y="136" style="fill:#fff" data-i18n="fc.b">Blackout (no frames)</text>
+          <rect x="630" y="96" width="430" height="68" rx="10" fill="#F1D9CC" />
+          <text class="ev" x="648" y="136" data-i18n="fc.c">Filtered frames again, app excluded</text>
+          <line x1="370" y1="60" x2="370" y2="96" stroke="#A3203F" stroke-width="3" />
+          <text class="tk" x="370" y="50" text-anchor="middle" data-i18n="fc.t1">hidden app is about to launch</text>
+          <line x1="630" y1="164" x2="630" y2="196" stroke="#A3203F" stroke-width="3" />
+          <text class="tk" x="630" y="214" text-anchor="middle" data-i18n="fc.t2">the new filter includes it</text>
+        </svg>
+        <figcaption data-i18n="privacy.cap">The same blackout happens whenever you change a setting that hides more (except revealing with the hotkey). Errors stop the capture and show a neutral “paused” message.</figcaption>
+      </figure>
+      <ul>
+        <li data-i18n="privacy.l1">Backstage always excludes itself from the capture.</li>
+        <li data-i18n="privacy.l2">The filter is rebuilt when any app opens or quits, and checked again every second as a safety net.</li>
+        <li data-i18n="privacy.l3">Hidden apps are saved by bundle ID, so an app that is not running yet is still hidden when it opens.</li>
+      </ul>
+    </section>
+
+    <!-- Limitations -->
+    <section id="limits">
+      <h2 data-i18n="limits.title">Known limitations</h2>
+      <p class="sub" data-i18n="limits.sub">Read these before your first important call.</p>
+      <ul class="limits">
+        <li data-i18n="limits.l1"><b>Only the Stage window is filtered.</b> If you share your entire screen in the call app, everything is visible as usual.</li>
+        <li data-i18n="limits.l2">The <kbd>⌘</kbd><kbd>⇥</kbd> app switcher and Mission Control are not cropped. If you open them while sharing, hidden apps can show up.</li>
+        <li data-i18n="limits.l3">With Dock auto-hide on, a Dock that pops up while you share is visible. Keep the Dock always shown while you share.</li>
+        <li data-i18n="limits.l4">If a hidden app takes more than 10 seconds after launch to appear to macOS, a late window is only caught by the one-second check and could show briefly.</li>
+        <li data-i18n="limits.l5">Hiding notification banners has not been verified on every macOS version.</li>
+      </ul>
+      <div class="callout warn" data-i18n="limits.mdm">Backstage only changes what is visible in the screen share. It does not hide anything from device management, monitoring or security software on your Mac.</div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <h2 data-i18n="faq.title">FAQ</h2>
+      <details><summary data-i18n="faq.q1">Why can’t Backstage hide apps when I share my whole screen?</summary>
+        <p data-i18n="faq.a1">macOS gives no public way to make another app’s windows invisible to screen capture. The call app decides what it captures, so Backstage gives it a window to capture instead.</p></details>
+      <details><summary data-i18n="faq.q2">I don’t see “Backstage Stage” in the call app’s window list.</summary>
+        <p data-i18n="faq.a2">Open the Stage first (menu bar icon → Open Stage) and make sure it is not minimized. Then reopen the call app’s share picker.</p></details>
+      <details><summary data-i18n="faq.q3">macOS keeps asking for Screen Recording permission.</summary>
+        <p data-i18n="faq.a3">The permission is tied to the app’s signature. Build with a real signing identity (the build script picks your Apple Development identity) instead of ad-hoc signing.</p></details>
+      <details><summary data-i18n="faq.q4">Does it slow down my Mac?</summary>
+        <p data-i18n="faq.a4">Capture runs at 30 frames per second through ScreenCaptureKit, the same system framework call apps use, and only while the Stage window is open.</p></details>
+    </section>
+  </main>
+
+  <footer data-i18n="footer">Backstage · macOS 15+ · Built with Swift, SwiftUI and ScreenCaptureKit.</footer>
+
+  <script>
+    // Spanish strings. English lives in the HTML and is captured at load time.
+    const ES = {
+      "nav.videos": "Videos", "nav.how": "Cómo funciona", "nav.install": "Instalar", "nav.use": "Uso",
+      "nav.privacy": "Privacidad", "nav.limits": "Limitaciones",
+      "hero.tag": "Comparte el Stage, no tu pantalla.",
+      "hero.lead": "Una app de la barra de menú de macOS que oculta las apps que elijas cuando compartes pantalla. Muestra tu escritorio, sin esas apps, sin el Dock y sin la barra de menú, en una ventana llamada “Backstage Stage”. En la videollamada compartes esa ventana en lugar de toda la pantalla.",
+      "hero.watch": "▶ Ver el video de 45 segundos", "hero.install": "Instalar",
+      "videos.title": "Videos", "videos.sub": "Cada video está en inglés y en español. El idioma de la página elige la versión.",
+      "film.a.role": "El que puedes enviar", "film.a.title": "La reunión",
+      "film.a.text": "La forma más rápida de explicar Backstage: compartes pantalla y se ve un chat personal, Backstage lo saca de escena y el atajo de teclado lo trae de vuelta cuando lo necesitas.",
+      "film.c.role": "Cómo funciona", "film.c.title": "El recorrido",
+      "film.c.text": "Un fotograma de tu pantalla pasa por ScreenCaptureKit, pierde las apps ocultas y el Dock, llega a la ventana Stage y sale hacia la llamada. Ideal para desarrolladores y curiosos.",
+      "film.b.role": "Teaser", "film.b.title": "El teatro",
+      "film.b.text": "La idea como metáfora: tu pantalla es un escenario, tus apps son actores y Backstage manda detrás del telón a las que elijas.",
+      "how.title": "Cómo funciona",
+      "how.sub": "Backstage nunca cambia lo que capturan Zoom, Meet o Teams. Hace una copia filtrada de tu pantalla y tú compartes esa copia.",
+      "how.s1": "Tu pantalla", "how.s1a": "Todas las apps, el Dock", "how.s1b": "y la barra de menú",
+      "how.s2": "Filtro de Backstage", "how.s2a": "− apps ocultas", "how.s2b": "− el propio Backstage", "how.s2c": "− notificaciones", "how.s2d": "recorta Dock y barra",
+      "how.s3a": "Una ventana que refleja", "how.s3b": "la pantalla filtrada",
+      "how.s4": "La llamada", "how.s4a": "Comparte la ventana,", "how.s4b": "no la pantalla",
+      "how.cap": "Las apps ocultas se quitan en el momento de la captura, así que sus píxeles nunca llegan a la ventana Stage. Backstage siempre se excluye a sí mismo para evitar un efecto espejo.",
+      "how.you": "Lo que ves tú: tu escritorio normal, con el chat y el Dock.",
+      "how.them": "Lo que ven ellos: el mismo escritorio sin la app oculta, sin el Dock y sin la barra de menú.",
+      "how.hiddenLbl": "oculta",
+      "install.title": "Instalación y primer uso",
+      "install.sub": "Requisitos: macOS 15 o posterior y las herramientas de línea de comandos de Xcode (Swift 6).",
+      "install.build": "1. Compila la app",
+      "install.sign": "El script firma la app con tu identidad de Apple Development si la tienes, así el permiso de Grabación de pantalla se mantiene al recompilar. Abre siempre el paquete <code>.app</code>; nunca la ejecutes con <code>swift run</code>.",
+      "install.perm": "2. Da el permiso de Grabación de pantalla",
+      "install.p1": "Haz clic en el icono de las máscaras en la barra de menú y luego en <b>Open Stage</b>.",
+      "install.p2": "macOS pide permiso de <b>Grabación de pantalla</b>. Si no aparece, pulsa <b>Open Settings</b> en el menú de Backstage.",
+      "install.p3": "En Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla, activa <b>Backstage</b>.",
+      "install.p4": "Vuelve al menú y pulsa <b>Relaunch</b>.",
+      "use.title": "Cómo usar Backstage", "use.sub": "Todo está en el icono de la barra de menú. La app no tiene icono en el Dock.",
+      "use.r1t": "Open Stage", "use.r1": "Abre la ventana “Backstage Stage” y empieza a capturar. Al cerrar la ventana se detiene la captura.",
+      "use.r2t": "Reveal selected apps (⌃⌥⌘B)", "use.r2": "Muestra un momento las apps seleccionadas en el Stage sin dejar de compartir. Pulsa el atajo otra vez para ocultarlas. El icono de la barra de menú se convierte en un ojo mientras están visibles. Al abrir la app siempre empiezan ocultas.",
+      "use.r3t": "Modo", "use.r3": "“Hide selected apps” muestra todo menos las apps marcadas. “Show only selected apps” solo muestra las apps marcadas (tampoco se ve el fondo de pantalla).",
+      "use.r4t": "Crop out Dock and menu bar", "use.r4": "Activado por defecto. Recorta el Stage al área visible de la pantalla para que nadie vea qué apps tienes abiertas.",
+      "use.r5t": "Hide notification banners", "use.r5": "Activado por defecto. Evita que las notificaciones aparezcan en el Stage.",
+      "use.r6t": "Apps to hide / Add…", "use.r6": "Marca apps abiertas o usa Add… para elegir apps que no estén abiertas. La lista se guarda por identificador de app, así que sigue ahí la próxima vez.",
+      "use.callTitle": "En la videollamada",
+      "use.c1": "Abre el Stage desde el icono de la barra de menú.",
+      "use.c2": "En Zoom, Meet, Teams o cualquier app de llamadas, empieza a compartir y elige <b>Ventana</b> y luego <b>Backstage Stage</b>. No elijas “Pantalla completa”.",
+      "use.c3": "Deja la ventana Stage detrás de las demás o en un segundo monitor. Sigue capturando aunque esté tapada, pero no si está minimizada.",
+      "use.tip": "Consejo: quienes están en la llamada ven tu puntero moverse en el Stage, igual que al compartir pantalla normalmente.",
+      "privacy.title": "Privacidad: ante la duda, no muestra nada",
+      "privacy.sub": "Cuando Backstage no puede asegurar que el filtro está aplicado, no muestra nada antes que mostrar un fotograma sin filtrar.",
+      "fc.a": "El Stage muestra fotogramas filtrados", "fc.b": "En negro (sin imagen)", "fc.c": "Otra vez filtrado, la app queda fuera",
+      "fc.t1": "una app oculta está a punto de abrirse", "fc.t2": "el nuevo filtro ya la incluye",
+      "privacy.cap": "Lo mismo pasa cada vez que cambias un ajuste que oculta más cosas (salvo al revelar con el atajo). Si hay un error, la captura se detiene y aparece un mensaje neutro de pausa.",
+      "privacy.l1": "Backstage siempre se excluye a sí mismo de la captura.",
+      "privacy.l2": "El filtro se reconstruye cada vez que una app se abre o se cierra, y se vuelve a comprobar cada segundo por seguridad.",
+      "privacy.l3": "Las apps ocultas se guardan por identificador, así que una app que todavía no está abierta sigue oculta cuando se abre.",
+      "limits.title": "Limitaciones conocidas", "limits.sub": "Léelas antes de tu primera llamada importante.",
+      "limits.l1": "<b>Solo se filtra la ventana Stage.</b> Si en la app de llamadas compartes la pantalla completa, todo se ve como siempre.",
+      "limits.l2": "El selector de apps <kbd>⌘</kbd><kbd>⇥</kbd> y Mission Control no se recortan. Si los abres mientras compartes, pueden verse las apps ocultas.",
+      "limits.l3": "Con la ocultación automática del Dock activada, si el Dock aparece mientras compartes, se ve. Mientras compartas, deja el Dock siempre visible.",
+      "limits.l4": "Si una app oculta tarda más de 10 segundos en aparecer para macOS tras abrirse, una ventana tardía solo la detecta la comprobación de cada segundo y podría verse un instante.",
+      "limits.l5": "Ocultar las notificaciones no se ha comprobado en todas las versiones de macOS.",
+      "limits.mdm": "Backstage solo cambia lo que se ve en la pantalla compartida. No oculta nada al software de gestión de dispositivos, monitorización o seguridad de tu Mac.",
+      "faq.title": "Preguntas frecuentes",
+      "faq.q1": "¿Por qué Backstage no puede ocultar apps si comparto toda la pantalla?",
+      "faq.a1": "macOS no ofrece una forma pública de hacer invisibles a la captura las ventanas de otra app. La app de llamadas decide qué captura, así que Backstage le da una ventana para capturar en su lugar.",
+      "faq.q2": "No veo “Backstage Stage” en la lista de ventanas de la app de llamadas.",
+      "faq.a2": "Abre primero el Stage (icono de la barra de menú → Open Stage) y comprueba que no esté minimizado. Después vuelve a abrir el selector de compartir de la app de llamadas.",
+      "faq.q3": "macOS me pide una y otra vez el permiso de Grabación de pantalla.",
+      "faq.a3": "El permiso va ligado a la firma de la app. Compila con una identidad de firma real (el script elige tu identidad de Apple Development) en lugar de la firma ad hoc.",
+      "faq.q4": "¿Hace más lento mi Mac?",
+      "faq.a4": "La captura va a 30 fotogramas por segundo con ScreenCaptureKit, el mismo framework del sistema que usan las apps de llamadas, y solo mientras la ventana Stage está abierta.",
+      "footer": "Backstage · macOS 15+ · Hecho con Swift, SwiftUI y ScreenCaptureKit."
+    };
+    const DL = {
+      en: { mp4: "Download MP4", other: "Spanish version" },
+      es: { mp4: "Descargar MP4", other: "Versión en inglés" }
+    };
+
+    const nodes = [...document.querySelectorAll("[data-i18n]")];
+    const EN = Object.fromEntries(nodes.map(n => [n.dataset.i18n, n.innerHTML]));
+
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      for (const n of nodes) {
+        const key = n.dataset.i18n;
+        n.innerHTML = lang === "es" && ES[key] ? ES[key] : EN[key];
+      }
+      for (const b of document.querySelectorAll(".lang button")) {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+      }
+      for (const v of document.querySelectorAll(".js-video")) {
+        const base = `assets/videos/${v.dataset.film}-${lang}`;
+        if (v.dataset.current === base) continue;
+        v.dataset.current = base;
+        v.poster = `${base}.jpg`;
+        v.src = `${base}.mp4`;
+      }
+      for (const d of document.querySelectorAll(".js-dl")) {
+        const other = lang === "en" ? "es" : "en";
+        d.innerHTML = `<a href="assets/videos/${d.dataset.film}-${lang}.mp4" download>${DL[lang].mp4}</a>` +
+          `<a href="assets/videos/${d.dataset.film}-${other}.mp4" download>${DL[lang].other}</a>`;
+      }
+      try { localStorage.setItem("backstage-docs-lang", lang); } catch (e) {}
+    }
+
+    document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+    const fromUrl = new URLSearchParams(location.search).get("lang");
+    let saved = null;
+    try { saved = localStorage.getItem("backstage-docs-lang"); } catch (e) {}
+    const browser = (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en";
+    setLang(["en", "es"].includes(fromUrl) ? fromUrl : saved || browser);
+  </script>
+</body>
+</html>

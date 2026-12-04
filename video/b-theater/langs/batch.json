@@ -1,0 +1,24 @@
+[
+  {
+    "lang": "en",
+    "t1": "Your screen is a stage",
+    "t2": "Every call is an audience",
+    "t3": "Not every app should take the stage",
+    "t4": "Backstage sends it behind the curtain",
+    "t5": "Need it back? One hotkey",
+    "t6": "Share the Stage window",
+    "t7": "The rest stays backstage",
+    "endLine": "Share the Stage, not your screen."
+  },
+  {
+    "lang": "es",
+    "t1": "Tu pantalla es un escenario",
+    "t2": "Cada llamada tiene su público",
+    "t3": "No todas las apps deben salir a escena",
+    "t4": "Backstage la manda detrás del telón",
+    "t5": "¿La necesitas? Un atajo",
+    "t6": "Comparte la ventana Stage",
+    "t7": "Lo demás se queda entre bastidores",
+    "endLine": "Comparte el Stage, no tu pantalla."
+  }
+]

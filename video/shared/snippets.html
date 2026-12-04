@@ -1,0 +1,204 @@
+<!--
+  Shared building blocks for the Backstage films. Paste the pieces you need into a
+  film's root index.html. Every id and class is prefixed so films can rename freely
+  (replace "xx-" with the film's own prefix if two copies are needed).
+
+  Contents:
+    1. Masks glyph (SVG symbol)           -> menu bar icon, small marks
+    2. Backstage menu mock (HTML + CSS)   -> the real app menu, rebuilt
+    3. End card (HTML + CSS + JS helper)  -> identical closing card for every film
+  The UI inside the app (menu, window titles) stays in English in every language cut,
+  because the real app is English. Only titles and narration-like lines translate.
+-->
+
+<!-- ===================================================================== -->
+<!-- 1. Masks glyph. Put the <svg> with <symbol> once near the top of <body>, -->
+<!--    then use <svg class="bs-glyph"><use href="#bs-masks"/></svg>.          -->
+<!-- ===================================================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="bs-mask-comedy" fill-rule="evenodd"
+      d="M50 0 C78 0 100 6 100 20 C100 74 78 115 50 115 C22 115 0 74 0 20 C0 6 22 0 50 0 Z
+         M16 42 Q29 25 42 42 Q29 36 16 42 Z
+         M58 42 Q71 25 84 42 Q71 36 58 42 Z
+         M20 66 Q50 108 80 66 Q50 80 20 66 Z" />
+    <path id="bs-mask-tragedy" fill-rule="evenodd"
+      d="M50 0 C78 0 100 6 100 20 C100 74 78 115 50 115 C22 115 0 74 0 20 C0 6 22 0 50 0 Z
+         M16 46 Q29 57 42 38 Q29 46 16 46 Z
+         M58 38 Q71 57 84 46 Q71 46 58 38 Z
+         M26 92 Q50 60 74 92 Q50 76 26 92 Z" />
+    <!-- Monochrome glyph, viewBox 0 0 200 170. Uses currentColor; the front mask is
+         outlined with --bs-glyph-gap (set it to the background colour). -->
+    <symbol id="bs-masks" viewBox="0 0 200 170">
+      <g transform="translate(12 22) rotate(-16 50 57)">
+        <use href="#bs-mask-tragedy" fill="currentColor" />
+      </g>
+      <g transform="translate(88 34) rotate(14 50 57)">
+        <use href="#bs-mask-comedy" fill="currentColor"
+             stroke="var(--bs-glyph-gap, #fff)" stroke-width="9" paint-order="stroke" />
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ===================================================================== -->
+<!-- 2. Backstage menu mock. 640 px wide at 1080p (2x the real 320 pt).     -->
+<!--    Toggle state by adding/removing classes:                            -->
+<!--      .on on .bsm-switch, .checked on .bsm-check, .selected on .bsm-radio -->
+<!-- ===================================================================== -->
+<style>
+  .bsm {
+    position: absolute;
+    width: 640px;
+    padding: 28px;
+    border-radius: 26px;
+    background: #F2F2F4;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    font-family: Inter, sans-serif;
+    color: #1D1D1F;
+    font-size: 26px;
+  }
+  .bsm-header { display: flex; align-items: center; gap: 18px; }
+  .bsm-header .bs-glyph { width: 60px; height: 52px; color: #1D1D1F; --bs-glyph-gap: #F2F2F4; }
+  .bsm-title { font-weight: 700; font-size: 30px; }
+  .bsm-status { font-size: 22px; color: #6E6E73; margin-top: 2px; }
+  .bsm-open {
+    margin-left: auto; padding: 8px 22px; border-radius: 12px;
+    background: #E3E3E6; font-size: 26px; font-weight: 500;
+  }
+  .bsm-sep { height: 2px; background: rgba(0, 0, 0, 0.09); margin: 22px 0; }
+  .bsm-row { display: flex; align-items: center; gap: 16px; margin: 14px 0; }
+  .bsm-hint { font-size: 20px; color: #6E6E73; }
+  .bsm-switch {
+    width: 76px; height: 44px; border-radius: 22px; background: #D9D9DE;
+    position: relative; margin-left: auto; flex: none;
+  }
+  .bsm-switch::after {
+    content: ""; position: absolute; top: 4px; left: 4px; width: 36px; height: 36px;
+    border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  }
+  .bsm-switch.on { background: #34C759; }
+  .bsm-switch.on::after { left: 36px; }
+  .bsm-radio, .bsm-check {
+    width: 30px; height: 30px; flex: none; background: #fff;
+    box-shadow: inset 0 0 0 2px #C7C7CC;
+  }
+  .bsm-radio { border-radius: 50%; }
+  .bsm-radio.selected { box-shadow: inset 0 0 0 9px #0A84FF; }
+  .bsm-check { border-radius: 8px; position: relative; }
+  .bsm-check.checked { background: #0A84FF; box-shadow: none; }
+  .bsm-check.checked::after {
+    content: ""; position: absolute; left: 10px; top: 4px; width: 8px; height: 16px;
+    border: solid #fff; border-width: 0 4px 4px 0; transform: rotate(45deg);
+  }
+  .bsm-section { display: flex; align-items: center; font-weight: 700; font-size: 24px; }
+  .bsm-add { margin-left: auto; color: #6E6E73; font-weight: 400; }
+  .bsm-app-icon {
+    width: 36px; height: 36px; border-radius: 9px; flex: none;
+    display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 20px;
+  }
+  .bsm-footer { display: flex; align-items: center; font-size: 20px; color: #6E6E73; }
+  .bsm-quit {
+    margin-left: auto; padding: 6px 18px; border-radius: 10px; background: #E3E3E6;
+    color: #1D1D1F; font-size: 24px;
+  }
+</style>
+
+<div id="xx-menu" class="bsm">
+  <div class="bsm-header">
+    <svg class="bs-glyph"><use href="#bs-masks" /></svg>
+    <div>
+      <div class="bsm-title">Backstage</div>
+      <div class="bsm-status" id="xx-menu-status">Capturing · filter active</div>
+    </div>
+    <div class="bsm-open">Open Stage</div>
+  </div>
+  <div class="bsm-sep"></div>
+  <div class="bsm-row">
+    <div>
+      <div>Reveal selected apps</div>
+      <div class="bsm-hint">Hotkey: ⌃⌥⌘B</div>
+    </div>
+    <div class="bsm-switch" id="xx-menu-reveal"></div>
+  </div>
+  <div class="bsm-row"><div class="bsm-radio selected"></div>Hide selected apps</div>
+  <div class="bsm-row"><div class="bsm-radio"></div>Show only selected apps</div>
+  <div class="bsm-row"><div class="bsm-check checked"></div>Crop out Dock and menu bar</div>
+  <div class="bsm-row"><div class="bsm-check checked"></div>Hide notification banners</div>
+  <div class="bsm-sep"></div>
+  <div class="bsm-section">Apps to hide <span class="bsm-add">＋ Add…</span></div>
+  <!-- One row per app. Generic apps only. -->
+  <div class="bsm-row">
+    <div class="bsm-check" id="xx-menu-check-chatter"></div>
+    <div class="bsm-app-icon" style="background:#30B862">C</div>Chatter
+  </div>
+  <div class="bsm-row">
+    <div class="bsm-check"></div>
+    <div class="bsm-app-icon" style="background:#FF5A5F">T</div>Tunes
+  </div>
+  <div class="bsm-row">
+    <div class="bsm-check"></div>
+    <div class="bsm-app-icon" style="background:#3A7BFF">B</div>Browser
+  </div>
+  <div class="bsm-sep"></div>
+  <div class="bsm-footer">Share the “Backstage Stage” window in your call. <span class="bsm-quit">Quit</span></div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 3. End card. Root variables it binds (declare them on <html>):           -->
+<!--      endLine  EN "Share the Stage, not your screen."                     -->
+<!--               ES "Comparte el Stage, no tu pantalla."                    -->
+<!--    Give #xx-end class="clip" with the film's data-start / data-duration, -->
+<!--    then call bsEndCard(tl, "#xx-end", startSeconds).                    -->
+<!-- ===================================================================== -->
+<style>
+  .bs-end {
+    position: absolute; inset: 0; overflow: hidden;
+    background: linear-gradient(180deg, #A3203F 0%, #5E0E28 45%, #2B0716 100%);
+  }
+  .bs-end-folds {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.26) 137px, rgba(0, 0, 0, 0) 274px);
+  }
+  .bs-end-spot {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 760px 560px at 50% 44%,
+      rgba(255, 217, 160, 0.28), rgba(255, 217, 160, 0) 70%);
+  }
+  .bs-end-icon { position: absolute; left: 820px; top: 190px; width: 280px; height: 280px; }
+  .bs-end-name {
+    position: absolute; left: 0; right: 0; top: 500px; text-align: center;
+    font: 900 120px/1 Inter, sans-serif; letter-spacing: -0.02em; color: #fff;
+  }
+  .bs-end-line {
+    position: absolute; left: 0; right: 0; top: 660px; text-align: center;
+    font: 700 48px/1.2 Inter, sans-serif; color: #F0A12B;
+  }
+</style>
+
+<div id="xx-end" class="bs-end clip" data-start="0" data-duration="4" data-track-index="9">
+  <div class="bs-end-folds"></div>
+  <div class="bs-end-spot"></div>
+  <img id="xx-end-icon" class="bs-end-icon" src="assets/app-icon.png" alt="" />
+  <div id="xx-end-name" class="bs-end-name">Backstage</div>
+  <div id="xx-end-line" class="bs-end-line" data-var-text="endLine">Share the Stage, not your screen.</div>
+</div>
+
+<script>
+  /**
+   * Adds the end-card animation to `tl`, starting at `t0` seconds.
+   * `prefix` is the id prefix used in the markup ("#xx-end" -> "xx").
+   */
+  function bsEndCard(tl, prefix, t0) {
+    tl.fromTo(`#${prefix}-end-icon`,
+      { y: -260, scale: 0.6, opacity: 0 },
+      { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, t0 + 0.1);
+    tl.fromTo(`#${prefix}-end-name`,
+      { y: 40, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, t0 + 0.55);
+    tl.fromTo(`#${prefix}-end-line`,
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, t0 + 0.8);
+  }
+</script>

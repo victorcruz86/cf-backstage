@@ -1,0 +1,613 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"lang","type":"string","label":"Language code","default":"en"},
+    {"id":"t1","type":"string","label":"Shot 1 title","default":"Your screen is a stage"},
+    {"id":"t2","type":"string","label":"Shot 2 title","default":"Every call is an audience"},
+    {"id":"t3","type":"string","label":"Shot 3 title","default":"Not every app should take the stage"},
+    {"id":"t4","type":"string","label":"Shot 4 title","default":"Backstage sends it behind the curtain"},
+    {"id":"t5","type":"string","label":"Shot 5 title","default":"Need it back? One hotkey"},
+    {"id":"t6","type":"string","label":"Shot 6 title A","default":"Share the Stage window"},
+    {"id":"t7","type":"string","label":"Shot 6 title B","default":"The rest stays backstage"},
+    {"id":"endLine","type":"string","label":"End card line","default":"Share the Stage, not your screen."}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1920px; height: 1080px; overflow: hidden;
+        background: #2B0716; font-family: Inter, sans-serif;
+      }
+      #root { position: absolute; inset: 0; overflow: hidden; }
+
+      /* ---------- Velvet: the one material of this film ---------- */
+      .velvet {
+        background:
+          repeating-linear-gradient(90deg,
+            rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.30) 90px, rgba(0, 0, 0, 0) 180px),
+          linear-gradient(180deg, #8E1B38 0%, #5E0E28 50%, #2B0716 100%);
+      }
+
+      #b-bg { position: absolute; inset: 0; }
+
+      /* ---------- Stage world ---------- */
+      #b-world { position: absolute; inset: 0; }
+      #b-world-in {
+        position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+        overflow: hidden;
+      }
+      .b-backdrop { position: absolute; left: 0; top: 0; width: 1920px; height: 780px; }
+      .b-floor {
+        position: absolute; left: 0; top: 760px; width: 1920px; height: 320px;
+        background:
+          repeating-linear-gradient(180deg,
+            rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 62px, rgba(0, 0, 0, 0.18) 62px, rgba(0, 0, 0, 0.18) 64px),
+          linear-gradient(180deg, #7A4524 0%, #5A3019 45%, #3A1E0E 100%);
+      }
+      .b-lip {
+        position: absolute; left: 0; top: 752px; width: 1920px; height: 12px;
+        background: linear-gradient(180deg, #A8673A, #6A3A1C);
+      }
+      .b-cone {
+        position: absolute; left: 520px; top: 0; width: 880px; height: 800px;
+        clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+        background: linear-gradient(180deg, rgba(255, 217, 160, 0.16), rgba(255, 217, 160, 0.03));
+      }
+      .b-pool {
+        position: absolute; left: 510px; top: 680px; width: 900px; height: 230px;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%,
+          rgba(255, 217, 160, 0.30), rgba(255, 217, 160, 0) 100%);
+      }
+      .b-drape {
+        position: absolute; top: 0; width: 230px; height: 1080px; z-index: 5;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+      }
+      .b-drape.left { left: 0; border-right: 6px solid #C98A2E; }
+      .b-drape.right { right: 0; border-left: 6px solid #C98A2E; }
+      .b-valance {
+        position: absolute; left: 0; top: 0; width: 1920px; height: 120px; z-index: 6;
+        border-bottom: 8px solid #C98A2E;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      /* ---------- Actors: app windows standing on stage ---------- */
+      .b-actor { position: absolute; top: 570px; width: 300px; height: 220px; z-index: 3; }
+      .b-shadow {
+        position: absolute; left: 20px; top: 205px; width: 260px; height: 34px;
+        border-radius: 50%; background: rgba(0, 0, 0, 0.45); filter: blur(12px);
+      }
+      .b-win {
+        position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+        background: #F5F5F7; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      }
+      .b-bar {
+        height: 42px; background: #E3E3E8; display: flex; align-items: center;
+        padding: 0 12px; gap: 7px; position: relative;
+      }
+      .b-dot { width: 12px; height: 12px; border-radius: 50%; }
+      .b-name {
+        position: absolute; left: 0; right: 0; text-align: center;
+        font: 700 24px/42px Inter, sans-serif; color: #1D1D1F;
+      }
+      .b-body { padding: 14px 16px; display: flex; gap: 12px; }
+      .b-icon {
+        width: 46px; height: 46px; border-radius: 12px; flex: none;
+        display: grid; place-items: center; color: #fff; font: 900 22px Inter, sans-serif;
+      }
+      .b-lines { flex: 1; display: flex; flex-direction: column; gap: 9px; padding-top: 4px; }
+      .b-line { height: 12px; border-radius: 6px; background: #D1D1D6; }
+      .b-bubble { height: 26px; border-radius: 13px; }
+      .b-icon { position: relative; }
+      .b-badge {
+        position: absolute; right: -12px; top: -12px; width: 30px; height: 30px; border-radius: 50%;
+        background: #FF3B30; color: #fff; font: 700 18px/30px Inter, sans-serif; text-align: center;
+        opacity: 0;
+      }
+      .b-speak {
+        position: absolute; inset: 0; border-radius: 20px; border: 5px solid #34C759; opacity: 0;
+      }
+      .b-halo {
+        position: absolute; left: -16px; top: -16px; width: 332px; height: 252px;
+        border-radius: 24px; border: 7px solid #F0A12B; opacity: 0;
+      }
+
+      /* ---------- Audience tiles ---------- */
+      #b-aud { position: absolute; inset: 0; z-index: 8; }
+      .b-tile {
+        position: absolute; top: 880px; width: 300px; height: 168px; border-radius: 20px;
+        background: linear-gradient(180deg, #2C2C2E, #1C1C1E);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      }
+      .b-avatar {
+        position: absolute; left: 105px; top: 24px; width: 90px; height: 90px; border-radius: 50%;
+        display: grid; place-items: center; color: #fff; font: 700 38px Inter, sans-serif;
+      }
+      .b-who {
+        position: absolute; left: 16px; bottom: 12px; color: rgba(255, 255, 255, 0.88);
+        font: 700 22px Inter, sans-serif;
+      }
+
+      /* ---------- Titles ---------- */
+      .b-title {
+        position: absolute; left: 260px; top: 150px; max-width: 1400px; z-index: 20;
+        color: #fff; font: 900 92px/1.06 Inter, sans-serif; letter-spacing: -0.02em;
+        text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      }
+      .b-title > span { display: inline-block; }
+      #b-t3 { max-width: 1120px; }
+      #b-t4 { max-width: 880px; }
+      #b-t5 { max-width: 760px; }
+      #b-t6, #b-t7 { left: 192px; top: 800px; max-width: 1180px; font-size: 80px; }
+
+      /* ---------- Front curtain ---------- */
+      #b-front { position: absolute; inset: 0; z-index: 15; }
+      .b-half {
+        position: absolute; top: 0; width: 1010px; height: 1080px;
+        border-bottom: 14px solid #C98A2E;
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+      }
+      #b-half-l { left: 0; }
+      #b-half-r { left: 910px; }
+
+      /* ---------- Hotkey ---------- */
+      #b-keys-clip { position: absolute; inset: 0; z-index: 18; }
+      #b-keys { position: absolute; left: 1180px; top: 280px; display: flex; gap: 22px; }
+      .b-key {
+        width: 130px; height: 130px; border-radius: 26px; background: #F5F5F7;
+        box-shadow: 0 10px 0 #B9B9C2, 0 18px 30px rgba(0, 0, 0, 0.4);
+        display: grid; place-items: center; color: #1D1D1F; font: 700 64px Inter, sans-serif;
+      }
+
+      /* ---------- Stage window frame ---------- */
+      #b-frame-clip { position: absolute; inset: 0; z-index: 12; }
+      #b-frame {
+        position: absolute; left: 192px; top: 129px; width: 1056px; height: 640px;
+        border-radius: 18px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.12);
+      }
+      #b-frame-bar {
+        position: absolute; left: 0; top: 0; width: 1056px; height: 46px;
+        border-radius: 18px 18px 0 0; background: #E3E3E8;
+        display: flex; align-items: center; gap: 9px; padding: 0 16px;
+      }
+      #b-frame-bar .b-dot { width: 14px; height: 14px; }
+      #b-frame-title {
+        position: absolute; left: 0; right: 0; text-align: center;
+        font: 700 22px/46px Inter, sans-serif; color: #3A3A3C;
+      }
+
+      /* ---------- Cursor ---------- */
+      #b-cursor-clip { position: absolute; inset: 0; z-index: 19; }
+      #b-cursor { position: absolute; left: 0; top: 0; width: 40px; height: 56px; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="40"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Masks glyph (shared snippet) -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <path id="bs-mask-comedy" fill-rule="evenodd"
+            d="M50 0 C78 0 100 6 100 20 C100 74 78 115 50 115 C22 115 0 74 0 20 C0 6 22 0 50 0 Z
+               M16 42 Q29 25 42 42 Q29 36 16 42 Z
+               M58 42 Q71 25 84 42 Q71 36 58 42 Z
+               M20 66 Q50 108 80 66 Q50 80 20 66 Z" />
+          <path id="bs-mask-tragedy" fill-rule="evenodd"
+            d="M50 0 C78 0 100 6 100 20 C100 74 78 115 50 115 C22 115 0 74 0 20 C0 6 22 0 50 0 Z
+               M16 46 Q29 57 42 38 Q29 46 16 46 Z
+               M58 38 Q71 57 84 46 Q71 46 58 38 Z
+               M26 92 Q50 60 74 92 Q50 76 26 92 Z" />
+          <symbol id="bs-masks" viewBox="0 0 200 170">
+            <g transform="translate(12 22) rotate(-16 50 57)">
+              <use href="#bs-mask-tragedy" fill="currentColor" />
+            </g>
+            <g transform="translate(88 34) rotate(14 50 57)">
+              <use href="#bs-mask-comedy" fill="currentColor"
+                   stroke="var(--bs-glyph-gap, #fff)" stroke-width="9" paint-order="stroke" />
+            </g>
+          </symbol>
+        </defs>
+      </svg>
+
+      <!-- Velvet ground behind everything (shows around the Stage window in shot 6) -->
+      <div id="b-bg" class="velvet clip" data-start="0" data-duration="40" data-track-index="0"></div>
+
+      <!-- ===================== Stage world (shots 1-6) ===================== -->
+      <div id="b-world" class="clip" data-start="0" data-duration="34" data-track-index="1">
+        <div id="b-world-in">
+          <div class="b-backdrop velvet"></div>
+          <div class="b-floor"></div>
+          <div class="b-lip"></div>
+          <div class="b-cone"></div>
+          <div class="b-pool"></div>
+
+          <div class="b-actor" id="b-actor-chatter" style="left:380px" data-layout-allow-overflow>
+            <div class="b-shadow"></div>
+            <div class="b-halo" id="b-halo"></div>
+            <div class="b-win">
+              <div class="b-bar">
+                <div class="b-dot" style="background:#FF5F57"></div>
+                <div class="b-dot" style="background:#FEBC2E"></div>
+                <div class="b-dot" style="background:#28C840"></div>
+                <div class="b-name">Chatter</div>
+              </div>
+              <div class="b-body">
+                <div class="b-icon" style="background:#1E8E4A">C<div class="b-badge" id="b-badge-3">3</div><div class="b-badge" id="b-badge-4">4</div></div>
+                <div class="b-lines">
+                  <div class="b-bubble" style="background:#E3E3E8;width:80%"></div>
+                  <div class="b-bubble" style="background:#30B862;width:62%;margin-left:38%"></div>
+                  <div class="b-bubble" style="background:#E3E3E8;width:70%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="b-actor" id="b-actor-notes" style="left:720px">
+            <div class="b-shadow"></div>
+            <div class="b-win">
+              <div class="b-bar">
+                <div class="b-dot" style="background:#FF5F57"></div>
+                <div class="b-dot" style="background:#FEBC2E"></div>
+                <div class="b-dot" style="background:#28C840"></div>
+                <div class="b-name">Notes</div>
+              </div>
+              <div class="b-body">
+                <div class="b-icon" style="background:#F5B800;color:#1D1D1F">N</div>
+                <div class="b-lines">
+                  <div class="b-line" style="width:90%"></div>
+                  <div class="b-line" style="width:75%"></div>
+                  <div class="b-line" style="width:85%"></div>
+                  <div class="b-line" style="width:55%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="b-actor" id="b-actor-code" style="left:1060px">
+            <div class="b-shadow"></div>
+            <div class="b-win" style="background:#1E1E24">
+              <div class="b-bar" style="background:#2E2E36">
+                <div class="b-dot" style="background:#FF5F57"></div>
+                <div class="b-dot" style="background:#FEBC2E"></div>
+                <div class="b-dot" style="background:#28C840"></div>
+                <div class="b-name" style="color:#C7C7CC">Code</div>
+              </div>
+              <div class="b-body">
+                <div class="b-icon" style="background:#5B5BD6">{ }</div>
+                <div class="b-lines">
+                  <div class="b-line" style="width:60%;background:#C678DD"></div>
+                  <div class="b-line" style="width:85%;background:#61AFEF"></div>
+                  <div class="b-line" style="width:45%;background:#98C379"></div>
+                  <div class="b-line" style="width:70%;background:#E5C07B"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="b-actor" id="b-actor-browser" style="left:1400px">
+            <div class="b-shadow"></div>
+            <div class="b-win">
+              <div class="b-bar">
+                <div class="b-dot" style="background:#FF5F57"></div>
+                <div class="b-dot" style="background:#FEBC2E"></div>
+                <div class="b-dot" style="background:#28C840"></div>
+                <div class="b-name">Browser</div>
+              </div>
+              <div class="b-body">
+                <div class="b-icon" style="background:#3A7BFF">B</div>
+                <div class="b-lines">
+                  <div class="b-line" style="width:100%;height:18px;border-radius:9px"></div>
+                  <div class="b-line" style="width:80%"></div>
+                  <div class="b-line" style="width:65%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="b-drape left velvet" data-layout-allow-occlusion></div>
+          <div class="b-drape right velvet"></div>
+          <div class="b-valance velvet"></div>
+        </div>
+      </div>
+
+      <!-- ===================== Audience (shots 2-6) ===================== -->
+      <div id="b-aud" class="clip" data-start="0" data-duration="34" data-track-index="2">
+        <div class="b-tile" id="b-tile-0" style="left:135px">
+          <div class="b-speak" id="b-speak-0"></div><div class="b-avatar" style="background:#E0614A">A</div><div class="b-who">Ana</div>
+        </div>
+        <div class="b-tile" id="b-tile-1" style="left:485px">
+          <div class="b-avatar" style="background:#3E8E7E">M</div><div class="b-who">Marco</div>
+        </div>
+        <div class="b-tile" id="b-tile-2" style="left:835px">
+          <div class="b-speak" id="b-speak-2"></div><div class="b-avatar" style="background:#7A6FD0">J</div><div class="b-who">Jun</div>
+        </div>
+        <div class="b-tile" id="b-tile-3" style="left:1185px">
+          <div class="b-avatar" style="background:#C7883A">R</div><div class="b-who">Rosa</div>
+        </div>
+        <div class="b-tile" id="b-tile-4" style="left:1535px">
+          <div class="b-avatar" style="background:#4A7FC1">E</div><div class="b-who">Eli</div>
+        </div>
+      </div>
+
+      <!-- ===================== Stage window frame (shot 6) ===================== -->
+      <div id="b-frame-clip" class="clip" data-start="27.5" data-duration="6.5" data-track-index="3">
+        <div id="b-frame">
+          <div id="b-frame-bar">
+            <div class="b-dot" style="background:#FF5F57"></div>
+            <div class="b-dot" style="background:#FEBC2E"></div>
+            <div class="b-dot" style="background:#28C840"></div>
+            <div id="b-frame-title">Backstage Stage</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== Backstage menu (shot 4) ===================== -->
+      <style>
+        .bsm {
+          position: absolute; width: 640px; padding: 28px; border-radius: 26px;
+          background: #F2F2F4;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08);
+          font-family: Inter, sans-serif; color: #1D1D1F; font-size: 26px;
+        }
+        .bsm-header { display: flex; align-items: center; gap: 18px; }
+        .bsm-header .bs-glyph { width: 60px; height: 52px; color: #1D1D1F; --bs-glyph-gap: #F2F2F4; }
+        .bsm-title { font-weight: 700; font-size: 30px; }
+        .bsm-status { font-size: 22px; color: #6E6E73; margin-top: 2px; }
+        .bsm-open { margin-left: auto; padding: 8px 22px; border-radius: 12px; background: #E3E3E6; font-size: 26px; font-weight: 500; }
+        .bsm-sep { height: 2px; background: rgba(0, 0, 0, 0.09); margin: 22px 0; }
+        .bsm-row { display: flex; align-items: center; gap: 16px; margin: 14px 0; }
+        .bsm-hint { font-size: 20px; color: #6E6E73; }
+        .bsm-switch { width: 76px; height: 44px; border-radius: 22px; background: #D9D9DE; position: relative; margin-left: auto; flex: none; }
+        .bsm-switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25); }
+        .bsm-radio, .bsm-check { width: 30px; height: 30px; flex: none; background: #fff; box-shadow: inset 0 0 0 2px #C7C7CC; }
+        .bsm-radio { border-radius: 50%; }
+        .bsm-radio.selected { box-shadow: inset 0 0 0 9px #0A84FF; }
+        .bsm-check { border-radius: 8px; position: relative; }
+        .bsm-check.checked { background: #0A84FF; box-shadow: none; }
+        .bsm-check.checked::after { content: ""; position: absolute; left: 10px; top: 4px; width: 8px; height: 16px; border: solid #fff; border-width: 0 4px 4px 0; transform: rotate(45deg); }
+        .bsm-section { display: flex; align-items: center; font-weight: 700; font-size: 24px; }
+        .bsm-add { margin-left: auto; color: #6E6E73; font-weight: 400; }
+        .bsm-app-icon { width: 36px; height: 36px; border-radius: 9px; flex: none; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 20px; }
+        .bsm-footer { display: flex; align-items: center; font-size: 20px; color: #6E6E73; }
+        .bsm-quit { margin-left: auto; padding: 6px 18px; border-radius: 10px; background: #E3E3E6; color: #1D1D1F; font-size: 24px; }
+        #b-menu-clip { position: absolute; inset: 0; z-index: 17; }
+        #b-menu { left: 1210px; top: 40px; }
+      </style>
+      <div id="b-menu-clip" class="clip" data-start="13.8" data-duration="5.8" data-track-index="4">
+        <div id="b-menu" class="bsm">
+          <div class="bsm-header">
+            <svg class="bs-glyph"><use href="#bs-masks" /></svg>
+            <div>
+              <div class="bsm-title">Backstage</div>
+              <div class="bsm-status">Capturing · filter active</div>
+            </div>
+            <div class="bsm-open">Open Stage</div>
+          </div>
+          <div class="bsm-sep"></div>
+          <div class="bsm-row">
+            <div><div>Reveal selected apps</div><div class="bsm-hint">Hotkey: ⌃⌥⌘B</div></div>
+            <div class="bsm-switch"></div>
+          </div>
+          <div class="bsm-row"><div class="bsm-radio selected"></div>Hide selected apps</div>
+          <div class="bsm-row"><div class="bsm-radio"></div>Show only selected apps</div>
+          <div class="bsm-row"><div class="bsm-check checked"></div>Crop out Dock and menu bar</div>
+          <div class="bsm-row"><div class="bsm-check checked"></div>Hide notification banners</div>
+          <div class="bsm-sep"></div>
+          <div class="bsm-section">Apps to hide <span class="bsm-add">＋ Add…</span></div>
+          <div class="bsm-row">
+            <div class="bsm-check" id="b-menu-check-chatter"></div>
+            <div class="bsm-app-icon" style="background:#30B862">C</div>Chatter
+          </div>
+          <div class="bsm-row">
+            <div class="bsm-check"></div>
+            <div class="bsm-app-icon" style="background:#F5B800">N</div>Notes
+          </div>
+          <div class="bsm-row">
+            <div class="bsm-check"></div>
+            <div class="bsm-app-icon" style="background:#3A7BFF">B</div>Browser
+          </div>
+          <div class="bsm-sep"></div>
+          <div class="bsm-footer">Share the “Backstage Stage” window in your call. <span class="bsm-quit">Quit</span></div>
+        </div>
+      </div>
+
+      <!-- Cursor (shot 4) -->
+      <div id="b-cursor-clip" class="clip" data-start="14.4" data-duration="5.2" data-track-index="5">
+        <svg id="b-cursor" viewBox="0 0 20 28">
+          <path d="M1 1 L1 22 L6.5 17 L10 26 L13.5 24.5 L10 16 L17 16 Z"
+                fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <!-- Hotkey (shot 5) -->
+      <div id="b-keys-clip" class="clip" data-start="20.2" data-duration="7.3" data-track-index="6">
+        <div id="b-keys">
+          <div class="b-key">⌃</div><div class="b-key">⌥</div><div class="b-key">⌘</div><div class="b-key">B</div>
+        </div>
+      </div>
+
+      <!-- Front curtain (shot 1) -->
+      <div id="b-front" class="clip" data-start="0" data-duration="2.4" data-track-index="7">
+        <div id="b-half-l" class="b-half velvet"></div>
+        <div id="b-half-r" class="b-half velvet"></div>
+      </div>
+
+      <!-- ===================== Titles ===================== -->
+      <div id="b-t1" class="b-title clip" data-start="0" data-duration="4.3" data-track-index="8"><span id="b-t1-in" data-var-text="t1">Your screen is a stage</span></div>
+      <div id="b-t2" class="b-title clip" data-start="4.8" data-duration="4.2" data-track-index="8"><span id="b-t2-in" data-var-text="t2">Every call is an audience</span></div>
+      <div id="b-t3" class="b-title clip" data-start="9.3" data-duration="4.5" data-track-index="8"><span id="b-t3-in" data-var-text="t3">Not every app should take the stage</span></div>
+      <div id="b-t4" class="b-title clip" data-start="16.5" data-duration="3.5" data-track-index="8"><span id="b-t4-in" data-var-text="t4">Backstage sends it behind the curtain</span></div>
+      <div id="b-t5" class="b-title clip" data-start="20.3" data-duration="6.9" data-track-index="8"><span id="b-t5-in" data-var-text="t5">Need it back? One hotkey</span></div>
+      <div id="b-t6" class="b-title clip" data-start="28.4" data-duration="2.3" data-track-index="8"><span id="b-t6-in" data-var-text="t6">Share the Stage window</span></div>
+      <div id="b-t7" class="b-title clip" data-start="30.8" data-duration="3.2" data-track-index="8"><span id="b-t7-in" data-var-text="t7">The rest stays backstage</span></div>
+
+      <!-- ===================== End card (shared snippet) ===================== -->
+      <style>
+        .bs-end { position: absolute; inset: 0; overflow: hidden; z-index: 30;
+          background: linear-gradient(180deg, #A3203F 0%, #5E0E28 45%, #2B0716 100%); }
+        .bs-end-folds { position: absolute; inset: 0;
+          background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.26) 137px, rgba(0, 0, 0, 0) 274px); }
+        .bs-end-spot { position: absolute; inset: 0;
+          background: radial-gradient(ellipse 760px 560px at 50% 44%, rgba(255, 217, 160, 0.28), rgba(255, 217, 160, 0) 70%); }
+        .bs-end-icon { position: absolute; left: 820px; top: 190px; width: 280px; height: 280px; }
+        .bs-end-name { position: absolute; left: 0; right: 0; top: 500px; text-align: center;
+          font: 900 120px/1 Inter, sans-serif; letter-spacing: -0.02em; color: #fff; }
+        .bs-end-line { position: absolute; left: 0; right: 0; top: 660px; text-align: center;
+          font: 700 48px/1.2 Inter, sans-serif; color: #F0A12B; }
+      </style>
+      <div id="b-end" class="bs-end clip" data-start="34" data-duration="6" data-track-index="9">
+        <div class="bs-end-folds"></div>
+        <div class="bs-end-spot"></div>
+        <img id="b-end-icon" class="bs-end-icon" src="assets/app-icon.png" alt="" />
+        <div id="b-end-name" class="bs-end-name">Backstage</div>
+        <div id="b-end-line" class="bs-end-line" data-var-text="endLine">Share the Stage, not your screen.</div>
+      </div>
+
+      <!-- ===================== Sound ===================== -->
+      <audio id="b-music-a" class="clip" src="assets/audio/music.wav"
+             data-start="0" data-duration="30" data-volume="0.7" data-fade-out="2" data-track-index="10"></audio>
+      <audio id="b-music-b" class="clip" src="assets/audio/music.wav"
+             data-start="28" data-duration="12" data-media-start="16.08" data-volume="0.7"
+             data-fade-in="1.2" data-fade-out="2.5" data-track-index="11"></audio>
+      <audio id="b-sfx-curtain" class="clip" src="assets/audio/sfx_001.mp3"
+             data-start="0.87" data-duration="1.4" data-volume="0.8" data-track-index="12"></audio>
+      <audio id="b-sfx-click" class="clip" src="assets/audio/sfx_002.mp3"
+             data-start="16.13" data-duration="0.3" data-volume="0.9" data-track-index="13"></audio>
+      <audio id="b-sfx-whip1" class="clip" src="assets/audio/sfx_004.mp3"
+             data-start="16.55" data-duration="0.4" data-volume="0.85" data-track-index="14"></audio>
+      <audio id="b-sfx-key1" class="clip" src="assets/audio/sfx_003.mp3"
+             data-start="20.93" data-duration="0.3" data-volume="0.9" data-track-index="13"></audio>
+      <audio id="b-sfx-whip2" class="clip" src="assets/audio/sfx_004.mp3"
+             data-start="21.2" data-duration="0.45" data-playback-rate="0.9" data-volume="0.75" data-track-index="14"></audio>
+      <audio id="b-sfx-key2" class="clip" src="assets/audio/sfx_002.mp3"
+             data-start="23.53" data-duration="0.3" data-volume="0.9" data-track-index="13"></audio>
+      <audio id="b-sfx-whip3" class="clip" src="assets/audio/sfx_004.mp3"
+             data-start="23.85" data-duration="0.36" data-playback-rate="1.1" data-volume="0.85" data-track-index="14"></audio>
+      <audio id="b-sfx-shrink" class="clip" src="assets/audio/sfx_001.mp3"
+             data-start="27.42" data-duration="1.4" data-volume="0.6" data-track-index="12"></audio>
+      <audio id="b-sfx-pop" class="clip" src="assets/audio/sfx_005.mp3"
+             data-start="34.45" data-duration="0.7" data-volume="0.9" data-track-index="15"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Title helpers: whole-line blur in, dead still, blur out.
+      function titleIn(id, t) {
+        tl.fromTo(id, { opacity: 0, filter: "blur(8px)" },
+          { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power3.out" }, t);
+      }
+      function titleOut(id, t) {
+        tl.to(id, { opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power2.in" }, t);
+      }
+
+      // ---- Shot 1: curtain opens on the stage (0 - 4.5 s) ----
+      tl.set("#b-t1-in", { opacity: 1 }, 0);
+      tl.fromTo("#b-half-l", { x: 0 }, { x: -1060, duration: 1.1, ease: "power3.inOut" }, 0.9);
+      tl.fromTo("#b-half-r", { x: 0 }, { x: 1060, duration: 1.1, ease: "power3.inOut" }, 0.9);
+      tl.fromTo("#b-world-in", { scale: 1.06 }, { scale: 1, duration: 1.6, ease: "power2.out" }, 0.9);
+      titleOut("#b-t1-in", 4.1);
+
+      // ---- Shot 2: the audience rises in (4.5 - 9 s) ----
+      tl.fromTo("#b-world-in", { y: 0 }, { y: -120, duration: 0.8, ease: "power2.inOut" }, 4.5);
+      [0, 1, 2, 3, 4].forEach((i) => {
+        tl.fromTo(`#b-tile-${i}`, { y: 260 }, { y: 0, duration: 0.55, ease: "power3.out" }, 4.65 + i * 0.07);
+      });
+      titleIn("#b-t2-in", 4.8);
+      titleOut("#b-t2-in", 8.8);
+      // Someone is talking: the speaking ring moves from Ana to Jun.
+      tl.fromTo("#b-speak-0", { opacity: 0 }, { opacity: 1, duration: 0.12 }, 6.9);
+      tl.to("#b-speak-0", { opacity: 0, duration: 0.12 }, 8.1);
+      tl.fromTo("#b-speak-2", { opacity: 0 }, { opacity: 1, duration: 0.12 }, 8.1);
+      tl.to("#b-speak-2", { opacity: 0, duration: 0.12 }, 9.7);
+
+      // ---- Shot 3: one actor should not be there (9 - 14 s) ----
+      tl.fromTo("#b-halo", { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 9.2);
+      [0, 1, 2, 3, 4].forEach((i) => {
+        tl.fromTo(`#b-tile-${i}`, { scale: 1 }, { scale: 1.06, duration: 0.4, ease: "power2.out" }, 9.6 + i * 0.06);
+      });
+      titleIn("#b-t3-in", 9.3);
+      titleOut("#b-t3-in", 13.6);
+      // Personal messages keep arriving on stage.
+      tl.fromTo("#b-badge-3", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 11.3);
+      tl.set("#b-badge-3", { opacity: 0 }, 12.7);
+      tl.fromTo("#b-badge-4", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 12.7);
+
+      // ---- Shot 4: Backstage sends it behind the curtain (14 - 20 s) ----
+      tl.fromTo("#b-menu", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 13.8);
+      tl.fromTo("#b-cursor", { x: 980, y: 760 }, { x: 1249, y: 520, duration: 0.9, ease: "power2.inOut" }, 15.1);
+      tl.to("#b-cursor", { scale: 0.85, duration: 0.07, ease: "power2.in", transformOrigin: "10% 5%" }, 16.12);
+      tl.to("#b-cursor", { scale: 1, duration: 0.1, ease: "power2.out" }, 16.19);
+      tl.set("#b-menu-check-chatter", { attr: { class: "bsm-check checked" } }, 16.2);
+      tl.to("#b-halo", { opacity: 0, duration: 0.1 }, 16.25);
+      tl.fromTo("#b-actor-chatter", { x: 0 }, { x: -560, duration: 0.4, ease: "power3.in" }, 16.4);
+      tl.fromTo("#b-actor-chatter .b-win", { filter: "blur(0px)" },
+        { keyframes: [{ filter: "blur(10px)", duration: 0.3 }, { filter: "blur(0px)", duration: 0.1 }] }, 16.4);
+      [0, 1, 2, 3, 4].forEach((i) => {
+        tl.to(`#b-tile-${i}`, { scale: 1, duration: 0.4, ease: "power2.inOut" }, 16.9 + i * 0.05);
+      });
+      titleIn("#b-t4-in", 16.5);
+      titleOut("#b-t4-in", 19.8);
+      tl.to("#b-menu", { y: -30, opacity: 0, duration: 0.3, ease: "power2.in" }, 19.2);
+      tl.to("#b-cursor", { opacity: 0, duration: 0.2 }, 19.2);
+
+      // ---- Shot 5: the hotkey brings it on stage and back (20 - 27.5 s) ----
+      tl.fromTo("#b-keys", { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 20.3);
+      titleIn("#b-t5-in", 20.3);
+      [21.0, 23.6].forEach((t) => {
+        tl.to("#b-keys .b-key", { y: 10, boxShadow: "0 0px 0 #B9B9C2, 0 8px 16px rgba(0,0,0,0.4)", duration: 0.07, ease: "power2.in" }, t - 0.07);
+        tl.to("#b-keys .b-key", { y: 0, boxShadow: "0 10px 0 #B9B9C2, 0 18px 30px rgba(0,0,0,0.4)", duration: 0.15, ease: "power2.out" }, t + 0.08);
+      });
+      tl.to("#b-actor-chatter", { x: 0, duration: 0.5, ease: "power3.out" }, 21.1);
+      tl.to("#b-actor-chatter", { x: -560, duration: 0.4, ease: "power3.in" }, 23.7);
+      titleOut("#b-t5-in", 27.0);
+      tl.to("#b-keys", { opacity: 0, y: -20, duration: 0.25, ease: "power2.in" }, 27.0);
+
+      // ---- Shot 6: the stage becomes the shared Stage window (27.5 - 34 s) ----
+      tl.to("#b-world-in", {
+        scale: 0.55, x: -240, y: -70,
+        duration: 0.9, ease: "power2.inOut",
+      }, 27.5);
+      tl.fromTo("#b-world-in", { clipPath: "inset(0px round 0px)" },
+        { clipPath: "inset(0px round 33px)", duration: 0.9, ease: "power2.inOut", immediateRender: false }, 27.5);
+      tl.fromTo("#b-frame", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 28.1);
+      const tileLefts = [135, 485, 835, 1185, 1535];
+      [0, 1, 2].forEach((i) => {
+        tl.to(`#b-tile-${i}`, {
+          x: 1440 - tileLefts[i], y: 173 + 200 * i - 880,
+          duration: 0.8, ease: "power2.inOut",
+        }, 27.7 + i * 0.08);
+      });
+      [3, 4].forEach((i) => {
+        tl.to(`#b-tile-${i}`, { y: 260, opacity: 0, duration: 0.4, ease: "power2.in" }, 27.6 + (i - 3) * 0.06);
+      });
+      titleIn("#b-t6-in", 28.4);
+      titleOut("#b-t6-in", 30.5);
+      titleIn("#b-t7-in", 30.8);
+
+      // ---- Shot 7: end card (34 - 40 s) ----
+      function bsEndCard(tl, prefix, t0) {
+        tl.fromTo(`#${prefix}-end-icon`, { y: -260, scale: 0.6, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, t0 + 0.1);
+        tl.fromTo(`#${prefix}-end-name`, { y: 40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, t0 + 0.55);
+        tl.fromTo(`#${prefix}-end-line`, { y: 30, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, t0 + 0.8);
+      }
+      bsEndCard(tl, "b", 34);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

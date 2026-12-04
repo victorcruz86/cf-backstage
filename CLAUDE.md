@@ -7,7 +7,7 @@ the video call instead of your whole screen.
 
 ## Language policy (mandatory)
 
-**Everything in this repository is written in English.** No exceptions:
+**Everything in this repository is written in English**, with the one exception below:
 
 - Source code, identifiers, file and folder names
 - Code comments and doc comments
@@ -15,6 +15,11 @@ the video call instead of your whole screen.
 - UI strings, log messages and error messages
 - Commit messages, branch names, PR titles and descriptions
 - Issue text, TODOs and changelogs
+
+**One exception:** the documentation site (`docs/`) and the explainer videos (`video/`)
+are bilingual. English is the source; Spanish is provided alongside it (Spanish strings,
+`langs/es.json`, Spanish video cuts). Everything else, including the app UI shown in the
+videos, stays English.
 
 Chat replies to the user may follow the user's language. Anything written into
 the repo or into git history must be in English.

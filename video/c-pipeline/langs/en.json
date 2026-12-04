@@ -1,0 +1,20 @@
+{
+  "t1": "Sharing your screen shares everything on it.",
+  "t2": "Even the app you didn't mean to show.",
+  "lblPrivate": "An app you'd rather keep private",
+  "lblDock": "…and its icon in the Dock",
+  "t3": "Backstage captures your screen with ScreenCaptureKit.",
+  "lblScreen": "Your screen",
+  "t4": "A filter removes the apps you picked.",
+  "ex1": "Chatter, picked by you",
+  "ex2": "Backstage itself",
+  "ex3": "Notification banners",
+  "t5": "A crop removes the Dock and the menu bar.",
+  "lblCrop": "visible frame only",
+  "t6": "The result plays in the Stage window.",
+  "t7": "In the call, share that window, not your screen.",
+  "t8": "A hidden app opens? The Stage stays black until it's filtered.",
+  "lblCall": "What the call sees",
+  "t9": "⌃⌥⌘B shows them when you want, and hides them again.",
+  "endLine": "Share the Stage, not your screen."
+}
