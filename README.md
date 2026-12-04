@@ -34,6 +34,16 @@ identity (override with `BACKSTAGE_SIGN_IDENTITY`). Without one it falls back to
 ad-hoc signing, and macOS asks for Screen Recording permission again after every
 rebuild.
 
+### App icon
+
+The icon is drawn in code by `scripts/make-icon.swift` (original artwork, no SF
+Symbols). To regenerate `Resources/AppIcon.icns` after changing it:
+
+```bash
+swift scripts/make-icon.swift /tmp/AppIcon.iconset
+iconutil -c icns /tmp/AppIcon.iconset -o Resources/AppIcon.icns
+```
+
 ## First run checklist
 
 1. Click the masks icon in the menu bar, then **Open Stage**.
